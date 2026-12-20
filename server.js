@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const express = require("express");
@@ -175,13 +176,20 @@ async function init() {
   );
 
   const schema = fs.readFileSync(schemaPath, "utf8");
-
   await q(schema);
 
   await q(`
     ALTER TABLE users
     ADD COLUMN IF NOT EXISTS token_version
     INTEGER NOT NULL DEFAULT 0;
+
+    ALTER TABLE stock_requests
+    ADD COLUMN IF NOT EXISTS product_id BIGINT
+    REFERENCES products(id) ON DELETE SET NULL;
+
+    ALTER TABLE stock_requests
+    ADD COLUMN IF NOT EXISTS request_type
+    VARCHAR(10) NOT NULL DEFAULT 'paid';
   `);
 }
 
@@ -201,6 +209,7 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
+
 // ==========================================
 // ACCOUNTS
 // ==========================================
@@ -344,7 +353,6 @@ app.post("/api/login", async (req, res) => {
     }
 
     const user = await refreshUser(row.id);
-
     setSession(res, user);
 
     res.json({ user: publicUser(user) });
@@ -369,17 +377,20 @@ app.get("/api/me", auth, async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
-
-// ==========================================
-// CATEGORIES AND MARKETPLACE
-// ==========================================
+ // ==========================================
+ // CATEGORIES AND MARKETPLACE
+ // ==========================================
 
 app.get("/api/categories", async (req, res) => {
-  const result = await q(
-    "SELECT id,name FROM categories ORDER BY name"
-  );
-
-  res.json(result.rows);
+  try {
+    const result = await q(
+      "SELECT id,name FROM categories ORDER BY name"
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load categories.");
+  }
 });
 
 app.get("/api/products", async (req, res) => {
@@ -411,49 +422,59 @@ app.get("/api/products", async (req, res) => {
 });
 
 app.get("/api/shops", async (req, res) => {
-  const result = await q(
-    `SELECT s.id,s.name,u.display_name AS seller,
-            COUNT(p.id)::int AS products
-       FROM shops s
-       JOIN users u ON u.id=s.owner_id
-       LEFT JOIN products p
-         ON p.shop_id=s.id AND p.status='active'
-      WHERE u.status='active'
-      GROUP BY s.id,u.display_name
-      ORDER BY s.created_at DESC
-      LIMIT 50`
-  );
+  try {
+    const result = await q(
+      `SELECT s.id,s.name,u.display_name AS seller,
+              COUNT(p.id)::int AS products
+         FROM shops s
+         JOIN users u ON u.id=s.owner_id
+         LEFT JOIN products p
+           ON p.shop_id=s.id AND p.status='active'
+        WHERE u.status='active'
+        GROUP BY s.id,u.display_name
+        ORDER BY s.created_at DESC
+        LIMIT 50`
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load shops.");
+  }
 });
 
 app.get("/api/my/shops", auth, active, async (req, res) => {
-  const result = await q(
-    `SELECT s.id,s.name,s.owner_id,
-            COALESCE(
-              json_agg(
-                json_build_object(
-                  'id',p.id,
-                  'title',p.title,
-                  'description',p.description,
-                  'price',p.price,
-                  'stock',p.stock,
-                  'image_url',p.image_url,
-                  'status',p.status
-                )
-              ) FILTER (WHERE p.id IS NOT NULL),
-              '[]'::json
-            ) AS products
-       FROM shops s
-       LEFT JOIN products p
-         ON p.shop_id=s.id AND p.status<>'deleted'
-      WHERE s.owner_id=$1
-      GROUP BY s.id
-      ORDER BY s.created_at DESC`,
-    [req.user.id]
-  );
+  try {
+    const result = await q(
+      `SELECT s.id,s.name,s.owner_id,
+              COALESCE(
+                json_agg(
+                  json_build_object(
+                    'id',p.id,
+                    'title',p.title,
+                    'description',p.description,
+                    'price',p.price,
+                    'stock',p.stock,
+                    'image_url',p.image_url,
+                    'status',p.status
+                  )
+                ) FILTER (WHERE p.id IS NOT NULL),
+                '[]'::json
+              ) AS products
+         FROM shops s
+         LEFT JOIN products p
+           ON p.shop_id=s.id AND p.status<>'deleted'
+        WHERE s.owner_id=$1
+        GROUP BY s.id
+        ORDER BY s.created_at DESC`,
+      [req.user.id]
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load your shops.");
+  }
 });
 
 app.post("/api/shops", auth, active, async (req, res) => {
@@ -522,7 +543,6 @@ app.post("/api/products", auth, active, async (req, res) => {
       return fail(res, 400, "Enter a valid title, price and image URL.");
     }
 
-    // Students cannot choose their own stock quantity.
     const result = await q(
       `INSERT INTO products
         (shop_id,title,description,category_id,price,stock,image_url)
@@ -597,9 +617,302 @@ app.patch("/api/products/:id", auth, active, async (req, res) => {
     fail(res, 500, "Could not update product.");
   }
 });
+
+
 // ==========================================
-// CHECKOUT
+// STOCK REQUESTS
 // ==========================================
+
+// Student: view their own requests
+app.get("/api/my/stock-requests", auth, active, async (req, res) => {
+  try {
+    const result = await q(
+      `SELECT sr.*,p.title AS product_title
+         FROM stock_requests sr
+         LEFT JOIN products p ON p.id=sr.product_id
+        WHERE sr.user_id=$1
+        ORDER BY sr.created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load stock requests.");
+  }
+});
+
+// Student: request free or paid stock
+app.post("/api/stock-requests", auth, active, async (req, res) => {
+  const productId = Number(req.body?.productId);
+  const quantity = Number(req.body?.quantity);
+  const type = req.body?.type;
+
+  if (
+    !Number.isSafeInteger(productId) || productId < 1 ||
+    !Number.isSafeInteger(quantity) || quantity < 1 ||
+    quantity > 1000 ||
+    !["free", "paid"].includes(type)
+  ) {
+    return fail(res, 400, "Enter a valid product, quantity and request type.");
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const product = await client.query(
+      `SELECT p.id,p.title,s.owner_id
+         FROM products p
+         JOIN shops s ON s.id=p.shop_id
+        WHERE p.id=$1
+        FOR UPDATE OF p`,
+      [productId]
+    );
+
+    if (
+      !product.rows[0] ||
+      String(product.rows[0].owner_id) !== String(req.user.id)
+    ) {
+      throw new Error("Product not found or not owned by you.");
+    }
+
+    if (type === "free") {
+      const used = await client.query(
+        `SELECT COALESCE(SUM(quantity),0)::int AS total
+           FROM stock_requests
+          WHERE product_id=$1
+            AND user_id=$2
+            AND request_type='free'
+            AND status IN ('pending','approved')`,
+        [productId, req.user.id]
+      );
+
+      const remaining = Math.max(0, 15 - used.rows[0].total);
+
+      if (quantity > remaining) {
+        throw new Error(
+          `Only ${remaining} free units remain for this product. Request paid stock instead.`
+        );
+      }
+    }
+
+    const result = await client.query(
+      `INSERT INTO stock_requests
+        (user_id,product_id,quantity,cost,status,request_type,reason)
+       VALUES($1,$2,$3,0,'pending',$4,'')
+       RETURNING *`,
+      [req.user.id, productId, quantity, type]
+    );
+
+    await client.query("COMMIT");
+
+    res.status(201).json({
+      message: "Stock request submitted for approval.",
+      request: result.rows[0]
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    fail(res, 400, error.message);
+  } finally {
+    client.release();
+  }
+});
+
+// Staff: view pending requests
+app.get(
+  "/api/staff/stock-requests",
+  auth, active, staff, permission("manage_stock"),
+  async (req, res) => {
+    try {
+      const result = await q(
+        `SELECT sr.*,p.title AS product_title,
+                u.username,u.display_name
+           FROM stock_requests sr
+           JOIN products p ON p.id=sr.product_id
+           JOIN users u ON u.id=sr.user_id
+          WHERE sr.status='pending'
+          ORDER BY sr.created_at ASC`
+      );
+
+      res.json(result.rows);
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not load stock requests.");
+    }
+  }
+);
+
+// Staff: approve a request
+app.post(
+  "/api/staff/stock-requests/:id/approve",
+  auth, active, staff, permission("manage_stock"),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    const cost = Number(req.body?.cost);
+
+    if (
+      !Number.isSafeInteger(id) || id < 1 ||
+      !Number.isSafeInteger(cost) || cost < 0 ||
+      cost > 1000000
+    ) {
+      return fail(res, 400, "Enter a valid request ID and cost.");
+    }
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const request = await client.query(
+        `SELECT sr.*,p.id AS product_id
+           FROM stock_requests sr
+           JOIN products p ON p.id=sr.product_id
+          WHERE sr.id=$1
+          FOR UPDATE OF sr,p`,
+        [id]
+      );
+
+      const r = request.rows[0];
+
+      if (!r || r.status !== "pending") {
+        throw new Error("Pending stock request not found.");
+      }
+
+      if (r.request_type === "free" && cost !== 0) {
+        throw new Error("Free requests must have zero cost.");
+      }
+
+      if (r.request_type === "paid" && cost < 1) {
+        throw new Error("Paid requests must have a cost greater than zero.");
+      }
+
+      if (cost > 0) {
+        const charged = await client.query(
+          `UPDATE users
+              SET credits=credits-$1
+            WHERE id=$2
+              AND status='active'
+              AND credits >= $1
+            RETURNING id`,
+          [cost, r.user_id]
+        );
+
+        if (!charged.rows[0]) {
+          throw new Error("Student is inactive or does not have enough credits.");
+        }
+
+        await client.query(
+          `INSERT INTO credit_transactions
+            (from_user_id,to_user_id,amount,reason)
+           VALUES($1,NULL,$2,$3)`,
+          [r.user_id, cost, `Stock request #${id}`]
+        );
+      }
+
+      await client.query(
+        `UPDATE products
+            SET stock=stock+$1,updated_at=NOW()
+          WHERE id=$2`,
+        [r.quantity, r.product_id]
+      );
+
+      await client.query(
+        `UPDATE stock_requests
+            SET status='approved',cost=$1
+          WHERE id=$2`,
+        [cost, id]
+      );
+
+      await client.query(
+        `INSERT INTO notifications(user_id,body)
+         VALUES($1,$2)`,
+        [
+          r.user_id,
+          `Your stock request #${id} was approved. ${r.quantity} units added. Cost: ${cost} credits.`
+        ]
+      );
+
+      await client.query(
+        `INSERT INTO activity_log(actor_id,action,target_id,reason)
+         VALUES($1,'approve_stock_request',$2,$3)`,
+        [
+          req.user.id,
+          id,
+          `Approved ${r.quantity} units for ${cost} credits.`
+        ]
+      );
+
+      await client.query("COMMIT");
+      res.json({ ok: true, message: "Stock request approved." });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      fail(res, 400, error.message);
+    } finally {
+      client.release();
+    }
+  }
+);
+
+// Staff: reject a request
+app.post(
+  "/api/staff/stock-requests/:id/reject",
+  auth, active, staff, permission("manage_stock"),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    const reason = clean(req.body?.reason, 500);
+
+    if (!Number.isSafeInteger(id) || id < 1 || !reason) {
+      return fail(res, 400, "Enter a valid request ID and reason.");
+    }
+
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const result = await client.query(
+        `UPDATE stock_requests
+            SET status='rejected',reason=$1
+          WHERE id=$2 AND status='pending'
+          RETURNING user_id`,
+        [reason, id]
+      );
+
+      if (!result.rows[0]) {
+        throw new Error("Pending stock request not found.");
+      }
+
+      await client.query(
+        `INSERT INTO notifications(user_id,body)
+         VALUES($1,$2)`,
+        [
+          result.rows[0].user_id,
+          `Your stock request #${id} was rejected. Reason: ${reason}`
+        ]
+      );
+
+      await client.query(
+        `INSERT INTO activity_log(actor_id,action,target_id,reason)
+         VALUES($1,'reject_stock_request',$2,$3)`,
+        [req.user.id, id, reason]
+      );
+
+      await client.query("COMMIT");
+      res.json({ ok: true, message: "Stock request rejected." });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      fail(res, 400, error.message);
+    } finally {
+      client.release();
+    }
+  }
+);
+
+ // ==========================================
+ // CHECKOUT
+ // ==========================================
 
 app.post("/api/checkout", auth, active, async (req, res) => {
   const items = Array.isArray(req.body?.items) ? req.body.items : [];
@@ -608,7 +921,6 @@ app.post("/api/checkout", auth, active, async (req, res) => {
     return fail(res, 400, "Your cart is empty or too large.");
   }
 
-  // Combine duplicate products in the cart.
   const quantities = new Map();
 
   for (const item of items) {
@@ -633,7 +945,7 @@ app.post("/api/checkout", auth, active, async (req, res) => {
     const ids = [...quantities.keys()];
 
     const products = await client.query(
-      `SELECT p.*, s.owner_id AS seller_id,
+      `SELECT p.*,s.owner_id AS seller_id,
               u.status AS seller_status
          FROM products p
          JOIN shops s ON s.id=p.shop_id
@@ -667,14 +979,10 @@ app.post("/api/checkout", auth, active, async (req, res) => {
       }
 
       const lineTotal = Number(p.price) * quantity;
-
-      if (!Number.isSafeInteger(lineTotal)) {
-        throw new Error("Order total is too large.");
-      }
-
       total += lineTotal;
 
-      if (!Number.isSafeInteger(total)) {
+      if (!Number.isSafeInteger(lineTotal) ||
+          !Number.isSafeInteger(total)) {
         throw new Error("Order total is too large.");
       }
 
@@ -691,7 +999,7 @@ app.post("/api/checkout", auth, active, async (req, res) => {
     }
 
     if (Number(buyer.rows[0].credits) < total) {
-      throw new Error("Not enough credits. Your order was not placed.");
+      throw new Error("Not enough credits.");
     }
 
     await client.query(
@@ -782,34 +1090,44 @@ app.post("/api/checkout", auth, active, async (req, res) => {
 // ==========================================
 
 app.get("/api/orders", auth, active, async (req, res) => {
-  const result = await q(
-    `SELECT o.id,o.total,o.created_at,
-            oi.product_title,oi.quantity,oi.unit_price
-       FROM orders o
-       JOIN order_items oi ON oi.order_id=o.id
-      WHERE o.buyer_id=$1
-      ORDER BY o.created_at DESC`,
-    [req.user.id]
-  );
+  try {
+    const result = await q(
+      `SELECT o.id,o.total,o.created_at,
+              oi.product_title,oi.quantity,oi.unit_price
+         FROM orders o
+         JOIN order_items oi ON oi.order_id=o.id
+        WHERE o.buyer_id=$1
+        ORDER BY o.created_at DESC`,
+      [req.user.id]
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load orders.");
+  }
 });
 
 app.get("/api/transactions", auth, active, async (req, res) => {
-  const result = await q(
-    `SELECT t.amount,t.reason,t.created_at,
-            fu.username AS sender,
-            tu.username AS receiver
-       FROM credit_transactions t
-       LEFT JOIN users fu ON fu.id=t.from_user_id
-       LEFT JOIN users tu ON tu.id=t.to_user_id
-      WHERE t.from_user_id=$1 OR t.to_user_id=$1
-      ORDER BY t.created_at DESC
-      LIMIT 100`,
-    [req.user.id]
-  );
+  try {
+    const result = await q(
+      `SELECT t.amount,t.reason,t.created_at,
+              fu.username AS sender,
+              tu.username AS receiver
+         FROM credit_transactions t
+         LEFT JOIN users fu ON fu.id=t.from_user_id
+         LEFT JOIN users tu ON tu.id=t.to_user_id
+        WHERE t.from_user_id=$1 OR t.to_user_id=$1
+        ORDER BY t.created_at DESC
+        LIMIT 100`,
+      [req.user.id]
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load transactions.");
+  }
 });
 
 
@@ -878,7 +1196,6 @@ app.post("/api/transfer", auth, active, async (req, res) => {
     );
 
     await client.query("COMMIT");
-
     res.json({ ok: true });
   } catch (error) {
     await client.query("ROLLBACK");
@@ -895,20 +1212,22 @@ app.post("/api/transfer", auth, active, async (req, res) => {
 
 app.get(
   "/api/staff/users",
-  auth,
-  active,
-  staff,
-  permission("manage_users"),
+  auth, active, staff, permission("manage_users"),
   async (req, res) => {
-    const result = await q(
-      `SELECT id,username,display_name,role,status,
-              credits,created_at
-         FROM users
-        ORDER BY created_at DESC
-        LIMIT 300`
-    );
+    try {
+      const result = await q(
+        `SELECT id,username,display_name,role,status,
+                credits,created_at
+           FROM users
+          ORDER BY created_at DESC
+          LIMIT 300`
+      );
 
-    res.json(result.rows);
+      res.json(result.rows);
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not load students.");
+    }
   }
 );
 
@@ -919,40 +1238,34 @@ app.get(
 
 app.post(
   "/api/staff/users/:id/approve",
-  auth,
-  active,
-  staff,
-  permission("manage_users"),
+  auth, active, staff, permission("manage_users"),
   async (req, res) => {
-    const id = Number(req.params.id);
+    try {
+      const id = Number(req.params.id);
 
-    const result = await q(
-      `UPDATE users
-          SET status='active'
-        WHERE id=$1
-          AND role='student'
-          AND status='pending'
-        RETURNING id`,
-      [id]
-    );
+      const result = await q(
+        `UPDATE users
+            SET status='active'
+          WHERE id=$1 AND role='student' AND status='pending'
+          RETURNING id`,
+        [id]
+      );
 
-    if (!result.rows[0]) {
-      return fail(res, 404, "Pending student not found.");
+      if (!result.rows[0]) {
+        return fail(res, 404, "Pending student not found.");
+      }
+
+      await q(
+        "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
+        [id, "Your StudentMS account has been approved."]
+      );
+
+      await logAction(req.user.id, "approve_student", id);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not approve student.");
     }
-
-    await q(
-      "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
-      [id, "Your StudentMS account has been approved."]
-    );
-
-    await logAction(
-      req.user.id,
-      "approve_student",
-      id,
-      req.body?.reason
-    );
-
-    res.json({ ok: true });
   }
 );
 
@@ -963,44 +1276,40 @@ app.post(
 
 app.post(
   "/api/staff/users/:id/suspend",
-  auth,
-  active,
-  staff,
-  permission("manage_users"),
+  auth, active, staff, permission("manage_users"),
   async (req, res) => {
-    const id = Number(req.params.id);
-    const reason = clean(req.body?.reason, 500);
+    try {
+      const id = Number(req.params.id);
+      const reason = clean(req.body?.reason, 500);
 
-    if (!reason) {
-      return fail(res, 400, "A reason is required.");
+      if (!reason) {
+        return fail(res, 400, "A reason is required.");
+      }
+
+      const result = await q(
+        `UPDATE users
+            SET status='suspended',
+                token_version=token_version+1
+          WHERE id=$1 AND role='student'
+          RETURNING id`,
+        [id]
+      );
+
+      if (!result.rows[0]) {
+        return fail(res, 404, "Student not found.");
+      }
+
+      await q(
+        "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
+        [id, `Your account was suspended. Reason: ${reason}`]
+      );
+
+      await logAction(req.user.id, "suspend_student", id, reason);
+      res.json({ ok: true });
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not suspend student.");
     }
-
-    const result = await q(
-      `UPDATE users
-          SET status='suspended',
-              token_version=token_version+1
-        WHERE id=$1 AND role='student'
-        RETURNING id`,
-      [id]
-    );
-
-    if (!result.rows[0]) {
-      return fail(res, 404, "Student not found.");
-    }
-
-    await q(
-      "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
-      [id, `Your account was suspended. Reason: ${reason}`]
-    );
-
-    await logAction(
-      req.user.id,
-      "suspend_student",
-      id,
-      reason
-    );
-
-    res.json({ ok: true });
   }
 );
 
@@ -1011,41 +1320,41 @@ app.post(
 
 app.post(
   "/api/staff/users/:id/reactivate",
-  auth,
-  active,
-  staff,
-  permission("manage_users"),
+  auth, active, staff, permission("manage_users"),
   async (req, res) => {
-    const id = Number(req.params.id);
+    try {
+      const id = Number(req.params.id);
 
-    const result = await q(
-      `UPDATE users
-          SET status='active',
-              token_version=token_version+1
-        WHERE id=$1
-          AND role='student'
-          AND status='suspended'
-        RETURNING id`,
-      [id]
-    );
+      const result = await q(
+        `UPDATE users
+            SET status='active',
+                token_version=token_version+1
+          WHERE id=$1 AND role='student' AND status='suspended'
+          RETURNING id`,
+        [id]
+      );
 
-    if (!result.rows[0]) {
-      return fail(res, 404, "Suspended student not found.");
+      if (!result.rows[0]) {
+        return fail(res, 404, "Suspended student not found.");
+      }
+
+      await q(
+        "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
+        [id, "Your StudentMS account has been reactivated."]
+      );
+
+      await logAction(
+        req.user.id,
+        "reactivate_student",
+        id,
+        req.body?.reason
+      );
+
+      res.json({ ok: true });
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not reactivate student.");
     }
-
-    await q(
-      "INSERT INTO notifications(user_id,body) VALUES($1,$2)",
-      [id, "Your StudentMS account has been reactivated."]
-    );
-
-    await logAction(
-      req.user.id,
-      "reactivate_student",
-      id,
-      req.body?.reason
-    );
-
-    res.json({ ok: true });
   }
 );
 
@@ -1056,10 +1365,7 @@ app.post(
 
 app.post(
   "/api/staff/credits",
-  auth,
-  active,
-  staff,
-  permission("manage_credits"),
+  auth, active, staff, permission("manage_credits"),
   async (req, res) => {
     const id = Number(req.body?.userId);
     const amount = Number(req.body?.amount);
@@ -1082,9 +1388,7 @@ app.post(
       const result = await client.query(
         `UPDATE users
             SET credits=credits+$1
-          WHERE id=$2
-            AND role='student'
-            AND status='active'
+          WHERE id=$2 AND role='student' AND status='active'
           RETURNING id`,
         [amount, id]
       );
@@ -1112,7 +1416,6 @@ app.post(
       );
 
       await client.query("COMMIT");
-
       res.json({ ok: true });
     } catch (error) {
       await client.query("ROLLBACK");
@@ -1130,32 +1433,33 @@ app.post(
 
 app.get(
   "/api/staff/activity",
-  auth,
-  active,
-  staff,
-  permission("view_logs"),
+  auth, active, staff, permission("view_logs"),
   async (req, res) => {
-    const result = await q(
-      `SELECT a.*,u.username AS actor
-         FROM activity_log a
-         LEFT JOIN users u ON u.id=a.actor_id
-        ORDER BY a.created_at DESC
-        LIMIT 200`
-    );
+    try {
+      const result = await q(
+        `SELECT a.*,u.username AS actor
+           FROM activity_log a
+           LEFT JOIN users u ON u.id=a.actor_id
+          ORDER BY a.created_at DESC
+          LIMIT 200`
+      );
 
-    res.json(result.rows);
+      res.json(result.rows);
+    } catch (error) {
+      console.error(error);
+      fail(res, 500, "Could not load activity.");
+    }
   }
 );
+
+
 // ==========================================
 // ANNOUNCEMENTS
 // ==========================================
 
 app.post(
   "/api/staff/announcements",
-  auth,
-  active,
-  staff,
-  permission("manage_announcements"),
+  auth, active, staff, permission("manage_announcements"),
   async (req, res) => {
     try {
       const title = clean(req.body?.title, 100);
@@ -1167,8 +1471,7 @@ app.post(
 
       const result = await q(
         `INSERT INTO announcements(author_id,title,body)
-         VALUES($1,$2,$3)
-         RETURNING *`,
+         VALUES($1,$2,$3) RETURNING *`,
         [req.user.id, title, body]
       );
 
@@ -1188,18 +1491,22 @@ app.post(
 );
 
 app.get("/api/announcements", async (req, res) => {
-  const result = await q(
-    `SELECT a.id,a.title,a.body,a.created_at,
-            u.display_name AS author
-       FROM announcements a
-       JOIN users u ON u.id=a.author_id
-      ORDER BY a.created_at DESC
-      LIMIT 30`
-  );
+  try {
+    const result = await q(
+      `SELECT a.id,a.title,a.body,a.created_at,
+              u.display_name AS author
+         FROM announcements a
+         JOIN users u ON u.id=a.author_id
+        ORDER BY a.created_at DESC
+        LIMIT 30`
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load announcements.");
+  }
 });
-
 
 // ==========================================
 // LEADERBOARDS
@@ -1207,59 +1514,41 @@ app.get("/api/announcements", async (req, res) => {
 
 app.get("/api/leaderboards", async (req, res) => {
   try {
-    const [richest, sellers, collections, popular] =
-      await Promise.all([
-        q(
-          `SELECT display_name,credits AS score
-             FROM users
-            WHERE status='active' AND role='student'
-            ORDER BY credits DESC
-            LIMIT 10`
-        ),
-
-        q(
-          `SELECT u.display_name,
-                  COALESCE(SUM(oi.unit_price*oi.quantity),0)::int AS score
-             FROM users u
-             LEFT JOIN order_items oi ON oi.seller_id=u.id
-            WHERE u.role='student' AND u.status='active'
-            GROUP BY u.id
-            ORDER BY score DESC
-            LIMIT 10`
-        ),
-
-        q(
-          `SELECT u.display_name,
-                  COALESCE(SUM(purchases.total),0)::int AS score
-             FROM users u
-             LEFT JOIN (
-               SELECT o.buyer_id,
-                      SUM(oi.unit_price*oi.quantity) AS total
-                 FROM orders o
-                 JOIN order_items oi ON oi.order_id=o.id
-                GROUP BY o.buyer_id
-             ) purchases ON purchases.buyer_id=u.id
-            WHERE u.role='student' AND u.status='active'
-            GROUP BY u.id
-            ORDER BY score DESC
-            LIMIT 10`
-        ),
-
-        q(
-          `SELECT product_title AS name,
-                  SUM(quantity)::int AS score
-             FROM order_items
-            GROUP BY product_title
-            ORDER BY score DESC
-            LIMIT 10`
-        )
-      ]);
+    const [richest, sellers, popular] = await Promise.all([
+      q(
+        `SELECT username,display_name,credits
+           FROM users
+          WHERE role='student' AND status='active'
+          ORDER BY credits DESC
+          LIMIT 10`
+      ),
+      q(
+        `SELECT u.username,u.display_name,
+                COALESCE(SUM(oi.quantity),0)::integer AS items_sold
+           FROM users u
+           JOIN shops s ON s.owner_id=u.id
+           LEFT JOIN order_items oi ON oi.seller_id=u.id
+          WHERE u.role='student' AND u.status='active'
+          GROUP BY u.id
+          ORDER BY items_sold DESC
+          LIMIT 10`
+      ),
+      q(
+        `SELECT p.id,p.title,p.price,p.image_url,
+                COALESCE(SUM(oi.quantity),0)::integer AS sold
+           FROM products p
+           LEFT JOIN order_items oi ON oi.product_id=p.id
+          WHERE p.status='active'
+          GROUP BY p.id
+          ORDER BY sold DESC
+          LIMIT 10`
+      )
+    ]);
 
     res.json({
       richest: richest.rows,
       topSellers: sellers.rows,
-      collections: collections.rows,
-      popular: popular.rows
+      popularProducts: popular.rows
     });
   } catch (error) {
     console.error(error);
@@ -1272,165 +1561,151 @@ app.get("/api/leaderboards", async (req, res) => {
 // NOTIFICATIONS
 // ==========================================
 
-app.get("/api/notifications", auth, active, async (req, res) => {
-  const result = await q(
-    `SELECT id,body,read_at,created_at
-       FROM notifications
-      WHERE user_id=$1
-      ORDER BY created_at DESC
-      LIMIT 100`,
-    [req.user.id]
-  );
+app.get("/api/notifications", auth, async (req, res) => {
+  try {
+    const result = await q(
+      `SELECT id,body,created_at,read_at
+         FROM notifications
+        WHERE user_id=$1
+        ORDER BY created_at DESC
+        LIMIT 100`,
+      [req.user.id]
+    );
 
-  res.json(result.rows);
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not load notifications.");
+  }
 });
 
-app.post(
-  "/api/notifications/:id/read",
-  auth,
-  active,
-  async (req, res) => {
+app.post("/api/notifications/:id/read", auth, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+
+    const result = await q(
+      `UPDATE notifications
+          SET read_at=COALESCE(read_at,NOW())
+        WHERE id=$1 AND user_id=$2
+        RETURNING id`,
+      [id, req.user.id]
+    );
+
+    if (!result.rows[0]) {
+      return fail(res, 404, "Notification not found.");
+    }
+
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not update notification.");
+  }
+});
+
+app.post("/api/notifications/read-all", auth, async (req, res) => {
+  try {
     await q(
       `UPDATE notifications
-          SET read_at=NOW()
-        WHERE id=$1 AND user_id=$2`,
-      [req.params.id, req.user.id]
+          SET read_at=COALESCE(read_at,NOW())
+        WHERE user_id=$1`,
+      [req.user.id]
     );
 
     res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not update notifications.");
   }
-);
+});
 
 
 // ==========================================
 // OWNER: APPOINT ADMIN
 // ==========================================
 
-app.post(
-  "/api/owner/admins",
-  auth,
-  active,
-  owner,
-  async (req, res) => {
-    try {
-      const username = clean(req.body?.username, 30);
-      const permissions = req.body?.permissions || {};
+app.post("/api/owner/admins", auth, active, owner, async (req, res) => {
+  const username = clean(req.body?.username, 30);
 
-      const allowed = [
-        "manage_users",
-        "manage_credits",
-        "view_logs",
-        "manage_announcements",
-        "manage_stock",
-        "manage_categories",
-        "moderate_content"
-      ];
-
-      if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
-        return fail(res, 400, "Enter a valid username.");
-      }
-
-      if (
-        !permissions ||
-        typeof permissions !== "object" ||
-        Array.isArray(permissions)
-      ) {
-        return fail(res, 400, "Invalid permissions.");
-      }
-
-      const count = await q(
-        "SELECT COUNT(*)::int AS n FROM users WHERE role='admin'"
-      );
-
-      if (count.rows[0].n >= 4) {
-        return fail(res, 400, "The maximum of four admins has been reached.");
-      }
-
-      const safePermissions = {};
-
-      for (const key of allowed) {
-        safePermissions[key] = permissions[key] === true;
-      }
-
-      const result = await q(
-        `UPDATE users
-            SET role='admin',
-                permissions=$1,
-                token_version=token_version+1
-          WHERE username=$2
-            AND role='student'
-            AND status='active'
-          RETURNING id,username,display_name,role,permissions`,
-        [JSON.stringify(safePermissions), username]
-      );
-
-      if (!result.rows[0]) {
-        return fail(res, 404, "Active student not found.");
-      }
-
-      await logAction(
-        req.user.id,
-        "appoint_admin",
-        result.rows[0].id,
-        "Owner appointed admin."
-      );
-
-      res.json({ admin: result.rows[0] });
-    } catch (error) {
-      console.error(error);
-      fail(res, 500, "Could not appoint admin.");
-    }
+  if (!username) {
+    return fail(res, 400, "Enter a username.");
   }
-);
+
+  try {
+    const count = await q(
+      "SELECT COUNT(*)::integer AS total FROM users WHERE role='admin'"
+    );
+
+    if (count.rows[0].total >= 4) {
+      return fail(res, 400, "The maximum of 4 admins has been reached.");
+    }
+
+    const result = await q(
+      `UPDATE users
+          SET role='admin',
+              permissions='{}'::jsonb
+        WHERE username=$1 AND role='student' AND status='active'
+        RETURNING id,username,display_name,role,permissions`,
+      [username]
+    );
+
+    if (!result.rows[0]) {
+      return fail(res, 404, "Active student not found.");
+    }
+
+    await logAction(
+      req.user.id,
+      "appoint_admin",
+      result.rows[0].id
+    );
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not appoint admin.");
+  }
+});
 
 
 // ==========================================
 // OWNER: CHANGE ADMIN PERMISSIONS
 // ==========================================
 
-app.patch(
+app.put(
   "/api/owner/admins/:id/permissions",
-  auth,
-  active,
-  owner,
+  auth, active, owner,
   async (req, res) => {
+    const id = Number(req.params.id);
+    const allowed = [
+      "manage_users",
+      "manage_credits",
+      "view_logs",
+      "manage_announcements",
+      "manage_stock",
+      "manage_categories",
+      "moderate_content"
+    ];
+
+    const supplied = req.body?.permissions;
+
+    if (
+      !Number.isSafeInteger(id) ||
+      !Array.isArray(supplied) ||
+      supplied.some(p => !allowed.includes(p))
+    ) {
+      return fail(res, 400, "Invalid permissions.");
+    }
+
     try {
-      const id = Number(req.params.id);
-      const permissions = req.body?.permissions;
-
-      const allowed = [
-        "manage_users",
-        "manage_credits",
-        "view_logs",
-        "manage_announcements",
-        "manage_stock",
-        "manage_categories",
-        "moderate_content"
-      ];
-
-      if (
-        !Number.isSafeInteger(id) ||
-        id < 1 ||
-        !permissions ||
-        typeof permissions !== "object" ||
-        Array.isArray(permissions)
-      ) {
-        return fail(res, 400, "Invalid admin or permissions.");
-      }
-
-      const safePermissions = {};
-
-      for (const key of allowed) {
-        safePermissions[key] = permissions[key] === true;
-      }
+      const permissions = Object.fromEntries(
+        allowed.map(p => [p, supplied.includes(p)])
+      );
 
       const result = await q(
         `UPDATE users
-            SET permissions=$1,
-                token_version=token_version+1
+            SET permissions=$1::jsonb
           WHERE id=$2 AND role='admin'
           RETURNING id,username,permissions`,
-        [JSON.stringify(safePermissions), id]
+        [JSON.stringify(permissions), id]
       );
 
       if (!result.rows[0]) {
@@ -1440,11 +1715,10 @@ app.patch(
       await logAction(
         req.user.id,
         "change_admin_permissions",
-        id,
-        "Owner changed admin permissions."
+        id
       );
 
-      res.json({ admin: result.rows[0] });
+      res.json(result.rows[0]);
     } catch (error) {
       console.error(error);
       fail(res, 500, "Could not update permissions.");
@@ -1457,68 +1731,68 @@ app.patch(
 // OWNER: REMOVE ADMIN
 // ==========================================
 
-app.delete(
-  "/api/owner/admins/:id",
-  auth,
-  active,
-  owner,
-  async (req, res) => {
-    try {
-      const id = Number(req.params.id);
+app.delete("/api/owner/admins/:id", auth, active, owner, async (req, res) => {
+  const id = Number(req.params.id);
 
-      const result = await q(
-        `UPDATE users
-            SET role='student',
-                permissions='{}'::jsonb,
-                token_version=token_version+1
-          WHERE id=$1 AND role='admin'
-          RETURNING id`,
-        [id]
-      );
+  try {
+    const result = await q(
+      `UPDATE users
+          SET role='student',
+              permissions='{}'::jsonb
+        WHERE id=$1 AND role='admin'
+        RETURNING id,username`,
+      [id]
+    );
 
-      if (!result.rows[0]) {
-        return fail(res, 404, "Admin not found.");
-      }
-
-      await logAction(
-        req.user.id,
-        "remove_admin",
-        id,
-        clean(req.body?.reason, 500)
-      );
-
-      res.json({ ok: true });
-    } catch (error) {
-      console.error(error);
-      fail(res, 500, "Could not remove admin.");
+    if (!result.rows[0]) {
+      return fail(res, 404, "Admin not found.");
     }
+
+    await logAction(
+      req.user.id,
+      "remove_admin",
+      id
+    );
+
+    res.json({ ok: true });
+  } catch (error) {
+    console.error(error);
+    fail(res, 500, "Could not remove admin.");
   }
-);
-
-
-// ==========================================
-// ERROR HANDLER
-// ==========================================
-
-app.use((error, req, res, next) => {
-  console.error("Unhandled request error:", error);
-
-  if (res.headersSent) {
-    return next(error);
-  }
-
-  fail(res, 500, "Something went wrong. Please try again.");
 });
 
 
 // ==========================================
-// WEBSITE
+// ERROR HANDLING
 // ==========================================
 
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).json({
+    error: "An unexpected server error occurred."
+  });
+});
+
+
+// ==========================================
+// WEBSITE FRONTEND
+// ==========================================
+
+app.use(express.static(path.join(__dirname, "public")));
+
 app.get(/.*/, (req, res) => {
-  res.sendFile(
-    path.join(__dirname, "public", "index.html")
-  );
+  const indexPath = path.join(__dirname, "public", "index.html");
+
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+
+  res.status(404).send("StudentMS frontend not found.");
 });
 
 
@@ -1529,10 +1803,10 @@ app.get(/.*/, (req, res) => {
 init()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`StudentMS listening on port ${PORT}`);
+      console.log(`StudentMS running on port ${PORT}`);
     });
   })
   .catch(error => {
-    console.error("Database setup failed:", error);
+    console.error("StudentMS startup failed:", error);
     process.exit(1);
   });
