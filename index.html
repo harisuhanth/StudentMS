@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudentBiz | Your Ideas. Your Business. Your World.</title>
+<style>
+:root {
+ --navy:#11152f;
+ --purple:#7957e8;
+ --light:#f4f3fb;
+ --white:#fff;
+ --muted:#777b91;
+ --border:#e8e6f0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--navy)}
+header{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900}
+.logo span{color:#a994ff}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--purple);color:white;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.secondary{background:#eeeaff;color:#583db5}
+.small{padding:7px 10px;font-size:12px}
+main{max-width:1150px;margin:auto;padding:25px 5%}
+section{display:none}
+section.active{display:block}
+.hero{background:linear-gradient(120deg,#171b3c,#6747c6);color:white;padding:55px 35px;border-radius:22px;margin-bottom:25px}
+.hero h1{font-size:clamp(32px,5vw,49px);margin:12px 0}
+.hero p{font-size:17px;line-height:1.6;color:#e5e0ff}
+.panel,.card{background:white;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.product{background:white;border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.art{height:135px;background:#eeeaff;display:grid;place-items:center;font-size:55px}
+.info{padding:15px}
+.price{font-weight:bold;color:#6746d3}
+.pill{display:inline-block;background:#eeeaff;color:#6248bd;border-radius:30px;padding:5px 10px;font-size:12px}
+.muted{color:var(--muted);font-size:14px}
+.stat{font-size:27px;font-weight:900;color:var(--purple)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dcd9e9;border-radius:9px;margin:7px 0 13px;font:inherit;background:white;color:var(--navy)}
+textarea{min-height:85px;resize:vertical}
+label{font-size:13px;font-weight:bold}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.notice{background:#fff5dc;border:1px solid #f2dfa9;padding:13px;border-radius:12px;font-size:13px;line-height:1.5}
+footer{text-align:center;padding:30px;color:var(--muted)}
+#message{display:none;position:fixed;bottom:18px;right:18px;background:var(--navy);color:white;padding:14px 18px;border-radius:10px;z-index:10}
+@media(max-width:600px){header{padding:14px}nav{width:100%}nav button{flex:1;padding:9px 5px;font-size:11px}.hero{padding:32px 20px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Student<span>Biz</span></div>
+ <nav>
+  <button class="secondary" onclick="showPage('home')">Home</button>
+  <button class="secondary" onclick="showPage('explore')">Explore</button>
+  <button class="secondary" onclick="showPage('businesses')">Businesses</button>
+  <button class="secondary" onclick="showPage('leaderboard')">Rankings</button>
+  <button class="secondary" onclick="showPage('dashboard')">Dashboard</button>
+  <button onclick="showPage('account')" id="accountButton">Join / Log in</button>
+  <button class="secondary" onclick="showPage('cart')">🛒 Cart</button>
+ </nav>
+</header>
+
+<main>
+
+<section id="home" class="active">
+ <div class="hero">
+  <span class="pill">THE STUDENT MARKETPLACE</span>
+  <h1>Your Ideas.<br>Your Business.<br>Your World.</h1>
+  <p>A place where student creativity becomes something amazing.</p>
+  <button onclick="showPage('explore')">Explore products →</button>
+  <button class="secondary" onclick="showPage('account')">Join StudentBiz</button>
+ </div>
+ <div class="panel">
+  <h2>Find something amazing</h2>
+  <input id="homeSearch" placeholder="Search products..." oninput="searchHome()">
+ </div>
+ <h2>Featured businesses</h2>
+ <div class="grid" id="homeBusinesses"></div>
+ <h2>Popular products</h2>
+ <div class="grid" id="homeProducts"></div>
+</section>
+
+<section id="explore">
+ <h2>Explore marketplace</h2>
+ <div class="panel">
+  <input id="search" placeholder="Search products or sellers..." oninput="renderProducts()">
+  <div class="row">
+   <select id="category" onchange="renderProducts()">
+    <option value="">All categories</option>
+    <option>Digital Art</option><option>Collectibles</option>
+    <option>Design</option><option>Flags</option><option>Other</option>
+   </select>
+   <select id="sort" onchange="renderProducts()">
+    <option value="popular">Most popular</option>
+    <option value="low">Lowest price</option>
+    <option value="high">Highest price</option>
+    <option value="new">Newest</option>
+   </select>
+  </div>
+ </div>
+ <div class="grid" id="productGrid"></div>
+</section>
+
+<section id="businesses">
+ <h2>Student businesses</h2>
+ <p class="muted">Discover the creators behind the products.</p>
+ <div class="grid" id="businessGrid"></div>
+</section>
+
+<section id="store">
+ <button class="secondary" onclick="showPage('businesses')">← Back</button>
+ <div class="panel" id="storeDetails"></div>
+ <h2>Products</h2>
+ <div class="grid" id="storeProducts"></div>
+</section>
+
+<section id="account">
+ <h2>Welcome to StudentBiz</h2>
+ <div class="notice">Prototype accounts are stored only in this browser and are not secure real-world accounts. Use fictional demo credentials only. School approval and a secure backend are needed before real students join.</div>
+ <div class="grid">
+  <div class="panel">
+   <h3>Create account</h3>
+   <label>Username</label><input id="newUser" placeholder="Choose username">
+   <label>Demo password</label><input id="newPass" type="password" placeholder="Demo password">
+   <button onclick="register()">Create account</button>
+  </div>
+  <div class="panel">
+   <h3>Log in</h3>
+   <label>Username</label><input id="loginUser" placeholder="Username">
+   <label>Demo password</label><input id="loginPass" type="password" placeholder="Demo password">
+   <button onclick="login()">Log in</button>
+   <button class="secondary" onclick="logout()">Log out</button>
+  </div>
+ </div>
+ <p id="accountStatus" class="muted"></p>
+</section>
+
+<section id="dashboard">
+ <h2>My dashboard</h2>
+ <div class="panel">
+  <h3 id="welcomeUser">Welcome, guest!</h3>
+  <div class="row">
+   <div><div class="stat" id="walletBalance">0</div><span class="muted">Demo credits</span></div>
+   <div><div class="stat" id="mySales">0</div><span class="muted">Sales</span></div>
+   <div><div class="stat" id="myCollection">0</div><span class="muted">Collection</span></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>My business</h3>
+  <label>Business name</label><input id="businessName" placeholder="My business">
+  <label>Description</label><textarea id="businessDescription" placeholder="Describe your business"></textarea>
+  <button onclick="saveBusiness()">Save business</button>
+ </div>
+ <div class="panel">
+  <h3>Add a product</h3>
+  <label>Product name</label><input id="productName" placeholder="Product name">
+  <label>Description</label><textarea id="productDescription" placeholder="Product description"></textarea>
+  <div class="row">
+   <div><label>Price (credits)</label><input id="productPrice" type="number" min="1" placeholder="10"></div>
+   <div><label>Category</label><select id="productCategory"><option>Digital Art</option><option>Collectibles</option><option>Design</option><option>Flags</option><option>Other</option></select></div>
+  </div>
+  <label>Product emoji</label><input id="productEmoji" maxlength="4" placeholder="🎨">
+  <button onclick="addProduct()">Publish product</button>
+ </div>
+ <div class="panel"><h3>My products</h3><div id="myProducts"></div></div>
+ <div class="panel"><h3>My collection</h3><div id="collection"></div></div>
+ <div class="panel"><h3>Orders received</h3><div id="orders"></div></div>
+</section>
+
+<section id="cart">
+ <h2>Shopping cart</h2>
+ <div class="panel" id="cartItems"></div>
+ <div class="panel">
+  <h3>Total: <span id="cartTotal">0</span> credits</h3>
+  <button onclick="checkout()">Complete simulated checkout</button>
+ </div>
+</section>
+
+<section id="leaderboard">
+ <h2>🏆 StudentBiz Leaderboards</h2>
+ <div class="panel"><h3>Top sellers</h3><div id="topBusinesses"></div></div>
+ <div class="panel"><h3>Top collectors</h3><div id="topCollectors"></div></div>
+ <div class="panel"><h3>Popular products</h3><div id="topProducts"></div></div>
+</section>
+
+<section id="reviews">
+ <button class="secondary" onclick="showPage('explore')">← Back</button>
+ <h2>Reviews</h2>
+ <div class="panel" id="reviewProduct"></div>
+ <div class="panel">
+  <h3>Write a review</h3>
+  <select id="reviewStars"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select>
+  <textarea id="reviewText" placeholder="Your review..."></textarea>
+  <button onclick="submitReview()">Submit review</button>
+ </div>
+ <div id="reviewList"></div>
+</section>
+
+<section id="admin">
+ <h2>Admin demonstration</h2>
+ <div class="notice">This is a demo only, not a secure admin system. Real administration needs server-side permissions and moderation.</div>
+ <div class="panel"><h3>Listings</h3><div id="adminProducts"></div></div>
+ <div class="panel"><h3>Demo usernames</h3><div id="adminUsers"></div></div>
+</section>
+
+</main>
+
+<footer>
+ <b>StudentBiz</b><br>
+ Your Ideas. Your Business. Your World.<br>
+ <span class="muted">Student marketplace prototype • Demo credits only</span><br><br>
+ <button class="small secondary" onclick="showPage('admin')">Admin demo</button>
+</footer>
+<div id="message"></div>
+
+<script>
+const starterProducts=[
+ {id:1,name:"Dreamscape Art",description:"A colourful digital artwork.",price:15,category:"Digital Art",emoji:"🌌",seller:"Creative Corner",owner:"creator1",sales:12},
+ {id:2,name:"Fantasy Flag Pack",description:"Imaginary flag designs.",price:10,category:"Flags",emoji:"🏳️",seller:"World Makers",owner:"creator2",sales:9},
+ {id:3,name:"Star Collection",description:"A collection of digital stars.",price:8,category:"Collectibles",emoji:"⭐",seller:"Pixel Studio",owner:"creator3",sales:20},
+ {id:4,name:"Space World",description:"A space-themed digital design.",price:18,category:"Design",emoji:"🚀",seller:"World Makers",owner:"creator2",sales:7}
+];
+
+function load(key,fallback){
+ try{
+  const v=localStorage.getItem("sb_"+key);
+  return v?JSON.parse(v):fallback;
+ }catch(e){return fallback;}
+}
+let products=load("products",starterProducts);
+let users=load("users",[]);
+let businesses=load("businesses",[
+ {owner:"creator1",name:"Creative Corner",description:"Creative ideas and colourful artwork."},
+ {owner:"creator2",name:"World Makers",description:"Imaginary worlds, flags and designs."},
+ {owner:"creator3",name:"Pixel Studio",description:"Small creations with big imagination."}
+]);
+let purchases=load("purchases",[]);
+let reviews=load("reviews",[]);
+let currentUser=load("currentUser",null);
+let cart=[];
+let reviewProductId=null;
+
+function save(){
+ const data={products,users,businesses,purchases,reviews,currentUser};
+ Object.keys(data).forEach(k=>localStorage.setItem("sb_"+k,JSON.stringify(data[k])));
+}
+function toast(t){
+ const e=document.getElementById("message");
+ e.textContent=t;e.style.display="block";
+ setTimeout(()=>e.style.display="none",2200);
+}
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="home")renderHome();
+ if(id==="explore")renderProducts();
+ if(id==="businesses")renderBusinesses();
+ if(id==="dashboard")renderDashboard();
+ if(id==="cart")renderCart();
+ if(id==="leaderboard")renderLeaderboard();
+ if(id==="admin")renderAdmin();
+ window.scrollTo(0,0);
+}
+function me(){return users.find(u=>u.name===currentUser);}
+function businessFor(owner){return businesses.find(b=>b.owner===owner);}
+function updateAccount(){
+ document.getElementById("accountButton").textContent=currentUser||"Join / Log in";
+ document.getElementById("accountStatus").textContent=currentUser?"Logged in as "+currentUser:"Browsing as guest.";
+}
+function register(){
+ const name=document.getElementById("newUser").value.trim();
+ const pass=document.getElementById("newPass").value;
+ if(name.length<3||pass.length<4)return toast("Username must be 3+ characters and demo password 4+.");
+ if(users.some(u=>u.name.toLowerCase()===name.toLowerCase()))return toast("Username already exists.");
+ users.push({name,pass,balance:100});
+ save();toast("Demo account created. You can now log in.");
+}
+function login(){
+ const name=document.getElementById("loginUser").value.trim();
+ const pass=document.getElementById("loginPass").value;
+ const u=users.find(x=>x.name===name&&x.pass===pass);
+ if(!u)return toast("Incorrect demo login.");
+ currentUser=name;save();updateAccount();toast("Welcome "+name+"!");
+ showPage("dashboard");
+}
+function logout(){
+ currentUser=null;save();updateAccount();toast("Logged out.");
+ showPage("home");
+}
+function saveBusiness(){
+ if(!currentUser)return toast("Log in first.");
+ const name=document.getElementById("businessName").value.trim();
+ const description=document.getElementById("businessDescription").value.trim();
+ if(!name)return toast("Enter a business name.");
+ let b=businessFor(currentUser);
+ if(b){b.name=name;b.description=description;}
+ else businesses.push({owner:currentUser,name,description});
+ save();toast("Business saved!");
+}
+function addProduct(){
+ if(!currentUser)return toast("Log in first.");
+ const b=businessFor(currentUser);
+ if(!b)return toast("Create your business first.");
+ const name=document.getElementById("productName").value.trim();
+ const price=Number(document.getElementById("productPrice").value);
+ if(!name||!Number.isFinite(price)||price<1)return toast("Enter a name and valid price.");
+ products.push({
+  id:Date.now(),name,
+  description:document.getElementById("productDescription").value.trim(),
+  price,category:document.getElementById("productCategory").value,
+  emoji:document.getElementById("productEmoji").value||"🎨",
+  seller:b.name,owner:currentUser,sales:0
+ });
+ save();toast("Product published!");
+ ["productName","productDescription","productPrice","productEmoji"].forEach(id=>document.getElementById(id).value="");
+ renderDashboard();
+}
+function productCard(p){
+ return `<div class="product"><div class="art">${escapeHTML(p.emoji)}</div><div class="info">
+ <span class="pill">${escapeHTML(p.category)}</span>
+ <h3>${escapeHTML(p.name)}</h3>
+ <p class="muted">${escapeHTML(p.description)}</p>
+ <p class="muted">By ${escapeHTML(p.seller)}</p>
+ <p class="price">${p.price} credits</p>
+ <button onclick="addToCart(${p.id})">Add to cart</button>
+ <button class="secondary small" onclick="openReviews(${p.id})">Reviews</button>
+ </div></div>`;
+}
+function renderProducts(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const cat=document.getElementById("category")?.value||"";
+ const sort=document.getElementById("sort")?.value||"popular";
+ let list=products.filter(p=>(p.name+" "+p.seller+" "+p.description).toLowerCase().includes(q)&&(!cat||p.category===cat));
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);
+ if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ if(sort==="new")list.sort((a,b)=>b.id-a.id);
+ if(sort==="popular")list.sort((a,b)=>b.sales-a.sales);
+ document.getElementById("productGrid").innerHTML=list.length?list.map(productCard).join(""):"<p>No products found.</p>";
+}
+function searchHome(){
+ document.getElementById("search").value=document.getElementById("homeSearch").value;
+ showPage("explore");renderProducts();
+}
+function renderBusinesses(){
+ document.getElementById("businessGrid").innerHTML=businesses.map(b=>
+ `<div class="card"><h3>🏪 ${escapeHTML(b.name)}</h3><p class="muted">${escapeHTML(b.description)}</p>
+ <p>${products.filter(p=>p.owner===b.owner).length} products</p>
+ <button onclick="openStore('${encodeURIComponent(b.owner)}')">Visit business</button></div>`
+ ).join("")||"No businesses yet.";
+}
+function openStore(owner){
+ owner=decodeURIComponent(owner);
+ const b=businessFor(owner);if(!b)return;
+ document.getElementById("storeDetails").innerHTML=`<h2>🏪 ${escapeHTML(b.name)}</h2><p>${escapeHTML(b.description)}</p>`;
+ document.getElementById("storeProducts").innerHTML=products.filter(p=>p.owner===owner).map(productCard).join("")||"No products yet.";
+ showPage("store");
+}
+function renderHome(){
+ document.getElementById("homeBusinesses").innerHTML=businesses.slice(0,3).map(b=>
+ `<div class="card"><h3>🏪 ${escapeHTML(b.name)}</h3><p>${escapeHTML(b.description)}</p><button onclick="openStore('${encodeURIComponent(b.owner)}')">Visit store</button></div>`).join("");
+ document.getElementById("homeProducts").innerHTML=products.slice(0,4).map(productCard).join("");
+}
+function addToCart(id){
+ if(!products.some(p=>p.id===id))return;
+ cart.push(id);toast("Added to cart!");
+}
+function renderCart(){
+ const items=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+ document.getElementById("cartItems").innerHTML=items.length?items.map((p,i)=>
+ `<p>${escapeHTML(p.name)} — ${p.price} credits <button class="small secondary" onclick="removeCart(${i})">Remove</button></p>`).join(""):"Your cart is empty.";
+ document.getElementById("cartTotal").textContent=items.reduce((s,p)=>s+p.price,0);
+}
+function removeCart(i){cart.splice(i,1);renderCart();}
+function checkout(){
+ if(!currentUser)return toast("Log in first.");
+ if(!cart.length)return toast("Your cart is empty.");
+ const items=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+ const total=items.reduce((s,p)=>s+p.price,0);
+ const buyer=me();
+ if(!buyer||buyer.balance<total)return toast("Not enough demo credits.");
+ if(items.some(p=>p.owner===currentUser))return toast("You cannot buy your own products.");
+ buyer.balance-=total;
+ items.forEach(p=>{
+  const seller=users.find(u=>u.name===p.owner);
+  if(seller)seller.balance+=p.price;
+  p.sales=(p.sales||0)+1;
+  purchases.push({id:Date.now()+Math.random(),buyer:currentUser,owner:p.owner,productId:p.id,name:p.name,price:p.price});
+ });
+ cart=[];save();renderCart();renderDashboard();toast("Simulated checkout complete!");
+}
+function renderDashboard(){
+ const u=me();
+ document.getElementById("welcomeUser").textContent=u?"Welcome, "+u.name+"!":"Welcome, guest!";
+ document.getElementById("walletBalance").textContent=u?u.balance:0;
+ document.getElementById("mySales").textContent=purchases.filter(p=>p.owner===currentUser).length;
+ document.getElementById("myCollection").textContent=purchases.filter(p=>p.buyer===currentUser).length;
+ const b=businessFor(currentUser);
+ document.getElementById("businessName").value=b?.name||"";
+ document.getElementById("businessDescription").value=b?.description||"";
+ document.getElementById("myProducts").innerHTML=products.filter(p=>p.owner===currentUser).map(p=>
+ `<p>${escapeHTML(p.emoji)} ${escapeHTML(p.name)} — ${p.price} credits <button class="small secondary" onclick="deleteProduct(${p.id})">Delete</button></p>`).join("")||"No products yet.";
+ document.getElementById("collection").innerHTML=purchases.filter(p=>p.buyer===currentUser).map(p=>
+ `<p>🎁 ${escapeHTML(p.name)} — ${p.price} credits</p>`).join("")||"Your collection is empty.";
+ document.getElementById("orders").innerHTML=purchases.filter(p=>p.owner===currentUser).map(p=>
+ `<p>${escapeHTML(p.name)} — bought by ${escapeHTML(p.buyer)} — ${p.price} credits</p>`).join("")||"No orders yet.";
+}
+function deleteProduct(id){
+ products=products.filter(p=>!(p.id===id&&p.owner===currentUser));
+ save();renderDashboard();toast("Product removed.");
+}
+function openReviews(id){
+ reviewProductId=id;
+ const p=products.find(x=>x.id===id);if(!p)return;
+ document.getElementById("reviewProduct").innerHTML=`<h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p>`;
+ renderReviews();showPage("reviews");
+}
+function renderReviews(){
+ const list=reviews.filter(r=>r.productId===reviewProductId);
+ document.getElementById("reviewList").innerHTML=list.map(r=>
+ `<div class="panel"><b>${escapeHTML(r.user)}</b> — ${"★".repeat(r.stars)}<p>${escapeHTML(r.text)}</p></div>`).join("")||"<p>No reviews yet.</p>";
+}
+function submitReview(){
+ if(!currentUser)return toast("Log in first.");
+ if(!purchases.some(p=>p.buyer===currentUser&&p.productId===reviewProductId))return toast("Only buyers can review.");
+ if(reviews.some(r=>r.user===currentUser&&r.productId===reviewProductId))return toast("You already reviewed this product.");
+ const text=document.getElementById("reviewText").value.trim();
+ if(!text)return toast("Write a review.");
+ reviews.push({user:currentUser,productId:reviewProductId,stars:Number(document.getElementById("reviewStars").value),text});
+ save();document.getElementById("reviewText").value="";renderReviews();toast("Review submitted!");
+}
+function renderLeaderboard(){
+ const sellers=users.map(u=>({name:u.name,total:purchases.filter(p=>p.owner===u.name).reduce((s,p)=>s+p.price,0)})).sort((a,b)=>b.total-a.total);
+ const buyers=users.map(u=>({name:u.name,total:purchases.filter(p=>p.buyer===u.name).reduce((s,p)=>s+p.price,0)})).sort((a,b)=>b.total-a.total);
+ document.getElementById("topBusinesses").innerHTML=sellers.map((u,i)=>`<p>${i+1}. ${escapeHTML(u.name)} — ${u.total} credits earned</p>`).join("")||"No sales yet.";
+ document.getElementById("topCollectors").innerHTML=buyers.map((u,i)=>`<p>${i+1}. ${escapeHTML(u.name)} — ${u.total} credits spent</p>`).join("")||"No purchases yet.";
+ document.getElementById("topProducts").innerHTML=[...products].sort((a,b)=>b.sales-a.sales).map((p,i)=>`<p>${i+1}. ${escapeHTML(p.name)} — ${p.sales} purchases</p>`).join("")||"No products.";
+}
+function renderAdmin(){
+ document.getElementById("adminProducts").innerHTML=products.map(p=>
+ `<p>${escapeHTML(p.name)} — ${escapeHTML(p.seller)} <button class="small secondary" onclick="adminDelete(${p.id})">Remove listing</button></p>`).join("")||"No products.";
+ document.getElementById("adminUsers").innerHTML=users.map(u=>`<p>${escapeHTML(u.name)}</p>`).join("")||"No accounts.";
+}
+function adminDelete(id){
+ products=products.filter(p=>p.id!==id);save();renderAdmin();toast("Listing removed.");
+}
+updateAccount();
+renderHome();
+renderProducts();
+</script>
+</body>
+</html>
