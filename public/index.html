@@ -1,1261 +1,678 @@
 
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0d19">
 <title>StudentMS</title>
-
 <style>
 :root {
   color-scheme: dark;
-  --bg:#0d0d19;
-  --panel:#171728;
-  --panel2:#22223a;
-  --text:#f5f3ff;
-  --muted:#aaa6c0;
-  --purple:#9270ff;
-  --purple-hover:#a68aff;
-  --border:#30304b;
-  --danger:#a83d57;
-  --success:#35b98a;
-  --input:#111120;
-  --hero:#171329;
-  --notice:#28213d;
+  --bg:#0d0d19;--panel:#171728;--panel2:#22223a;--text:#f4f3ff;
+  --muted:#aaa8c4;--border:#34334d;--accent:#8b70ff;--accent2:#6546e8;
+  --input:#111121;--danger:#ff647c;--success:#48d6a0;--shadow:0 12px 35px #0004;
 }
-
-html[data-theme="light"] {
+[data-theme="light"] {
   color-scheme:light;
-  --bg:#f5f4fb;
-  --panel:#ffffff;
-  --panel2:#eeecf7;
-  --text:#211d35;
-  --muted:#706b83;
-  --purple:#7651dc;
-  --purple-hover:#6340c2;
-  --border:#dedbea;
-  --danger:#bd3d5a;
-  --success:#16845f;
-  --input:#ffffff;
-  --hero:#eeebfa;
-  --notice:#eee9ff;
+  --bg:#f4f5fb;--panel:#fff;--panel2:#eeeef8;--text:#202039;
+  --muted:#696982;--border:#deddec;--accent:#7053e8;--accent2:#5738cf;
+  --input:#fafaff;--danger:#d93655;--success:#13875e;--shadow:0 12px 35px #27204b12;
 }
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font:15px Arial,sans-serif;
-  transition:background .2s,color .2s;
-}
-
-.hidden {display:none!important}
-
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
-  padding:15px 5%;
-  background:var(--panel);
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:20;
-}
-
-.logo {
-  font-size:25px;
-  font-weight:800;
-  white-space:nowrap;
-}
-
-.logo span {color:var(--purple)}
-
-nav {
-  display:flex;
-  align-items:center;
-  gap:17px;
-  flex-wrap:wrap;
-}
-
-nav a {
-  color:var(--muted);
-  text-decoration:none;
-  font-weight:600;
-}
-
-nav a:hover,nav a.active {color:var(--purple)}
-
-button {
-  cursor:pointer;
-  border:1px solid transparent;
-  border-radius:9px;
-  padding:11px 15px;
-  background:var(--purple);
-  color:white;
-  font-weight:700;
-  transition:.18s;
-}
-
-button:hover {
-  background:var(--purple-hover);
-  transform:translateY(-1px);
-}
-
-button:active {transform:translateY(0)}
-
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
-  transform:none;
-}
-
-button.alt {
-  background:var(--panel2);
-  color:var(--text);
-  border-color:var(--border);
-}
-
-button.alt:hover,button.alt.active {
-  background:var(--purple);
-  color:white;
-  border-color:var(--purple);
-}
-
-button.danger {background:var(--danger)}
-button.small {padding:7px 10px;font-size:12px}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline:2px solid var(--purple);
-  outline-offset:3px;
-}
-
-main {
-  max-width:1200px;
-  margin:auto;
-  padding:28px 20px 55px;
-}
-
-.hero {
-  text-align:center;
-  padding:65px 20px;
-  border:1px solid var(--border);
-  border-radius:22px;
-  background:radial-gradient(ellipse at top,#493477,var(--hero) 65%);
-}
-
-html[data-theme="light"] .hero {
-  background:radial-gradient(ellipse at top,#ded5ff,var(--hero) 70%);
-}
-
-.hero h1 {
-  font-size:clamp(36px,6vw,62px);
-  margin:12px 0;
-}
-
-.gradient {color:var(--purple)}
-.muted {color:var(--muted)}
-
-.status {
-  color:var(--purple);
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:1px;
-}
-
-.row {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:10px;
-}
-
-.between {justify-content:space-between}
-
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
-  gap:15px;
-}
-
-.card,.panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:18px;
-  margin:12px 0;
-}
-
-.card h3 {margin-top:5px}
-
-.product-img {
-  width:100%;
-  height:155px;
-  object-fit:cover;
-  background:var(--panel2);
-  border-radius:10px;
-}
-
-.price {
-  color:var(--purple);
-  font-weight:bold;
-}
-
-.section {margin:32px 0}
-.section h2 {margin-bottom:8px}
-
-input,textarea,select {
-  width:100%;
-  padding:12px;
-  border-radius:9px;
-  border:1px solid var(--border);
-  background:var(--input);
-  color:var(--text);
-  margin:6px 0 13px;
-}
-
-input::placeholder,textarea::placeholder {
-  color:var(--muted);
-}
-
-textarea {min-height:85px;resize:vertical}
-label {font-size:13px;color:var(--muted)}
-.form {max-width:480px}
-
-.tabs {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin:20px 0;
-}
-
-.notice {
-  padding:13px;
-  background:var(--notice);
-  border:1px solid var(--border);
-  border-radius:9px;
-  color:var(--text);
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-
-.account-info {
-  color:var(--purple);
-  font-size:13px;
-  font-weight:bold;
-}
-
-footer {
-  padding:28px 6%;
-  border-top:1px solid var(--border);
-  color:var(--muted);
-  font-size:12px;
-  text-align:center;
-}
-
-.divider {
-  border:0;
-  border-top:1px solid var(--border);
-  margin:24px 0;
-}
-
-#cartPanel {
-  position:fixed;
-  z-index:50;
-  top:75px;
-  right:20px;
-  width:min(420px,calc(100vw - 30px));
-  max-height:80vh;
-  overflow:auto;
-  box-shadow:0 12px 45px #0004;
-}
-
-.cart-item {
-  border-bottom:1px solid var(--border);
-  padding:12px 0;
-}
-
-.cart-item:last-child {border-bottom:0}
-
-.cart-quantity {
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.cart-quantity button {
-  padding:6px 10px;
-}
-
-.empty {
-  padding:25px;
-  text-align:center;
-  color:var(--muted);
-}
-
-.header-actions {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  flex-wrap:wrap;
-  gap:8px;
-}
-
-@media(max-width:850px) {
-  header {
-    align-items:flex-start;
-    flex-wrap:wrap;
-  }
-  nav {order:3;width:100%}
-  .header-actions {margin-left:auto}
-}
-
-@media(max-width:500px) {
-  main {padding:20px 13px 40px}
-  .grid {grid-template-columns:1fr}
-  header {padding:14px}
-  .hero {padding:42px 14px}
-  nav {gap:12px}
-  nav a {font-size:13px}
-  .header-actions button {padding:9px 10px;font-size:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--border);padding:13px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:900;letter-spacing:-1px;color:var(--accent)}
+.brand span{color:var(--text)}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wrap{max-width:1250px;margin:auto;padding:24px 4%}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}
+.sidebar{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;height:max-content;position:sticky;top:85px}
+.navbtn{width:100%;text-align:left;padding:12px;border:0;background:transparent;color:var(--muted);border-radius:9px;margin:2px 0}
+.navbtn:hover,.navbtn.active{background:var(--panel2);color:var(--accent)}
+main{min-width:0}
+h1{font-size:27px;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 8px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;min-width:0}
+.card h3{margin-bottom:8px}
+.stat{font-size:25px;font-weight:800;color:var(--accent);margin-top:8px}
+button.primary{background:var(--accent2);color:white;border:0;padding:11px 16px;border-radius:9px;font-weight:700}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:10px 14px;border-radius:9px}
+button.danger{background:var(--danger);color:white;border:0;padding:9px 12px;border-radius:8px}
+button.success{background:var(--success);color:#071c14;border:0;padding:9px 12px;border-radius:8px}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--input);color:var(--text);outline:none;margin:5px 0 12px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin-top:7px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.pill{display:inline-block;background:var(--panel2);color:var(--accent);border-radius:30px;padding:5px 9px;font-size:12px}
+.item{padding:13px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.notice{padding:12px;border-radius:9px;background:var(--panel2);margin:10px 0;color:var(--muted)}
+.error{color:var(--danger)}.success-text{color:var(--success)}
+.hidden{display:none!important}
+.auth{max-width:470px;margin:55px auto;padding:25px}
+.auth h1{margin-bottom:20px}
+.toast{position:fixed;bottom:20px;right:20px;z-index:30;background:var(--panel);border:1px solid var(--border);padding:14px 18px;border-radius:10px;box-shadow:var(--shadow);max-width:90vw}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--border)}
+.table-wrap{overflow:auto}
+.product-price{font-size:20px;font-weight:800;color:var(--accent)}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .sidebar{position:static;display:flex;overflow:auto;gap:4px}
+ .navbtn{white-space:nowrap;width:auto}
+ .wrap{padding:16px 3%}
+ .topbar{padding:12px 3%}
 }
 </style>
 </head>
-
 <body>
-
-<header>
-  <div class="logo">Student<span>MS</span></div>
-
-  <nav id="mainNav" class="hidden">
-    <a href="#market" onclick="setNav(this)">Marketplace</a>
-    <a href="#shops" onclick="setNav(this)">Shops</a>
-    <a href="#updates" onclick="setNav(this)">Announcements</a>
-    <a href="#leaderboards" onclick="setNav(this)">Leaderboards</a>
-  </nav>
-
-  <div class="header-actions" id="accountNav">
-    <button class="alt" id="themeButton" onclick="toggleTheme()">☀️ Light mode</button>
-    <button class="alt" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
-    <button onclick="showAuth('login')">Sign in</button>
+<header class="topbar">
+  <div class="brand">Student<span>MS</span></div>
+  <div class="top-actions">
+    <span id="userLabel" class="muted small"></span>
+    <button class="secondary" id="themeBtn" type="button">☀️ Light mode</button>
+    <button class="secondary hidden" id="logoutBtn" type="button">Log out</button>
   </div>
 </header>
 
-<div id="cartPanel" class="panel hidden">
-  <div class="row between">
-    <h2 style="margin:0">🛒 Your cart</h2>
-    <button class="alt small" onclick="closeCart()">Close</button>
+<section id="authArea" class="wrap">
+  <div class="panel auth">
+    <h1>Welcome to StudentMS</h1>
+    <p class="muted">Your student marketplace.</p>
+    <div id="authMessage" class="notice hidden"></div>
+    <div id="loginBox">
+      <h2>Sign in</h2>
+      <label>Username</label><input id="loginUser" autocomplete="username">
+      <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
+      <button class="primary" id="loginBtn">Sign in</button>
+      <p class="small muted">New here? <a href="#" id="showRegister">Create an account</a></p>
+      <p class="small"><a href="#" id="showRecover">Recover account</a></p>
+      <p class="small"><a href="#" id="showOwner">Initial owner setup</a></p>
+    </div>
+    <div id="registerBox" class="hidden">
+      <h2>Create account</h2>
+      <label>Username</label><input id="regUser" maxlength="30">
+      <label>Display name</label><input id="regName" maxlength="50">
+      <label>Password</label><input id="regPass" type="password">
+      <label>Recovery key (keep it somewhere safe)</label><input id="regKey" type="password">
+      <button class="primary" id="registerBtn">Register</button>
+      <p class="small"><a href="#" class="backLogin">Back to sign in</a></p>
+    </div>
+    <div id="recoverBox" class="hidden">
+      <h2>Account recovery</h2>
+      <label>Username</label><input id="recoverUser">
+      <label>Recovery key</label><input id="recoverKey" type="password">
+      <label>New password</label><input id="recoverPass" type="password">
+      <button class="primary" id="recoverBtn">Recover account</button>
+      <p class="small"><a href="#" class="backLogin">Back to sign in</a></p>
+    </div>
+    <div id="ownerBox" class="hidden">
+      <h2>Initial owner setup</h2>
+      <p class="muted small">Only use this if the system has not yet been set up with an owner.</p>
+      <label>Setup secret</label><input id="ownerSecret" type="password">
+      <label>Username</label><input id="ownerUser">
+      <label>Display name</label><input id="ownerName">
+      <label>Password</label><input id="ownerPass" type="password">
+      <label>Recovery key</label><input id="ownerKey" type="password">
+      <button class="primary" id="ownerBtn">Set up owner</button>
+      <p class="small"><a href="#" class="backLogin">Back to sign in</a></p>
+    </div>
   </div>
-  <div id="cartContents"></div>
-  <hr class="divider">
-  <div class="row between">
-    <b>Total</b>
-    <b class="price" id="cartTotal">0 credits</b>
+</section>
+
+<section id="appArea" class="wrap hidden">
+  <div class="layout">
+    <aside class="sidebar" id="navigation">
+      <button class="navbtn active" data-page="home">🏠 Overview</button>
+      <button class="navbtn" data-page="market">🛍️ Marketplace</button>
+      <button class="navbtn" data-page="shops">🏪 Shops</button>
+      <button class="navbtn" data-page="cart">🛒 Cart</button>
+      <button class="navbtn" data-page="orders">📦 Orders</button>
+      <button class="navbtn" data-page="credits">💳 Credits</button>
+      <button class="navbtn" data-page="messages">💬 Messages</button>
+      <button class="navbtn" data-page="notifications">🔔 Notifications</button>
+      <button class="navbtn" data-page="leaderboards">🏆 Leaderboards</button>
+      <button class="navbtn" data-page="stock">📋 Stock requests</button>
+      <button class="navbtn" data-page="account">⚙️ Account</button>
+      <button class="navbtn hidden" data-page="staff" id="staffNav">🛡️ Staff panel</button>
+      <button class="navbtn hidden" data-page="owner" id="ownerNav">👑 Owner panel</button>
+    </aside>
+    <main>
+      <div id="pageContent"></div>
+    </main>
   </div>
-  <p class="muted" id="cartBalance"></p>
-  <button id="checkoutButton" style="width:100%" onclick="checkout()">Checkout</button>
-  <button class="alt" style="width:100%;margin-top:8px" onclick="clearCart()">Clear cart</button>
-</div>
+</section>
 
-<main>
-
-<div id="welcomeScreen">
-  <section class="hero">
-    <div class="status">✦ THE STUDENT MARKETPLACE</div>
-    <h1>
-      Your Ideas.<br>
-      <span class="gradient">Your Business. Your World.</span>
-    </h1>
-    <p class="muted">
-      Discover student shops, share creations and trade using virtual credits.
-    </p>
-    <div class="row" style="justify-content:center">
-      <button onclick="showAuth('login')">Sign in</button>
-      <button class="alt" onclick="showAuth('register')">Create student account</button>
-    </div>
-  </section>
-
-  <section id="auth" class="panel form hidden">
-    <div class="row between">
-      <h2 id="authTitle">Sign in</h2>
-      <button class="alt" onclick="hideAuth()">Close</button>
-    </div>
-
-    <div id="loginForm">
-      <label>Username</label>
-      <input id="loginUser" autocomplete="username">
-
-      <label>Password</label>
-      <input id="loginPass" type="password" autocomplete="current-password">
-
-      <button onclick="login()">Sign in</button>
-      <p class="muted">
-        Need an account?
-        <a href="#" onclick="showAuth('register');return false">Register</a>
-      </p>
-    </div>
-
-    <div id="registerForm" class="hidden">
-      <label>Username (3–30 letters, numbers or _)</label>
-      <input id="regUser">
-
-      <label>Public display name</label>
-      <input id="regName">
-
-      <label>Password (at least 12 characters)</label>
-      <input id="regPass" type="password">
-
-      <label>Personal recovery key (at least 12 characters)</label>
-      <input id="regRecovery" type="password">
-
-      <button onclick="register()">Submit registration</button>
-      <p class="muted">
-        Your account must be approved by the Owner or an authorised admin.
-      </p>
-    </div>
-
-    <div id="authMsg" class="notice hidden"></div>
-  </section>
-</div>
-
-<div id="appView" class="hidden">
-
-  <section id="dashboard" class="section">
-    <div class="row between">
-      <div>
-        <h2 id="dashboardTitle">My dashboard</h2>
-        <p id="welcome" class="muted"></p>
-      </div>
-      <button class="alt" onclick="logout()">Sign out</button>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <div class="muted">Credit balance</div>
-        <h2 id="balance">—</h2>
-      </div>
-      <div class="card">
-        <div class="muted">Account type</div>
-        <h2 id="role">Student</h2>
-      </div>
-    </div>
-
-    <div class="tabs" id="dashboardTabs">
-      <button class="active" onclick="selectTab(this);loadMyShops()">My shops</button>
-      <button class="alt" onclick="selectTab(this);loadOrders()">Purchases</button>
-      <button class="alt" onclick="selectTab(this);loadTransactions()">Credit history</button>
-      <button class="alt" onclick="selectTab(this);loadNotifications()">Notifications</button>
-      <button class="alt hidden" onclick="selectTab(this);loadStaff()" id="staffTab">Staff panel</button>
-    </div>
-
-    <div id="dashContent" class="panel">Welcome to StudentMS.</div>
-  </section>
-
-  <hr class="divider">
-
-  <section id="market" class="section">
-    <div class="row between">
-      <div>
-        <h2>Marketplace</h2>
-        <p class="muted">Discover products from student shops.</p>
-      </div>
-      <input id="search" placeholder="Search products..." style="max-width:260px" oninput="loadProducts()">
-    </div>
-    <div id="products" class="grid"></div>
-  </section>
-
-  <section id="shops" class="section">
-    <h2>Student shops</h2>
-    <p class="muted">Explore shops created by students.</p>
-    <div id="shopsList" class="grid"></div>
-  </section>
-
-  <section id="updates" class="section">
-    <h2>Announcements</h2>
-    <div id="announcements"></div>
-  </section>
-
-  <section id="leaderboards" class="section">
-    <h2>Leaderboards</h2>
-    <div class="grid" id="leaderboardCards"></div>
-  </section>
-
-</div>
-</main>
-
-<footer>
-  © 2026 StudentMS · Your Ideas. Your Business. Your World.
-</footer>
+<div id="toast" class="toast hidden"></div>
+<footer>StudentMS · Virtual credits only · Be respectful and trade responsibly.</footer>
 
 <script>
-let me = null;
-let cart = [];
-let productCache = [];
-
+"use strict";
 const $ = id => document.getElementById(id);
+let me = null;
+let cart = JSON.parse(localStorage.getItem("studentms_cart") || "[]");
+let products = [];
+let currentPage = "home";
+let selectedMessageUser = null;
+let categories = [];
+let shops = [];
 
-/* THEME */
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 
-function applyTheme(theme) {
-  const chosen = theme === 'light' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = chosen;
-  $('themeButton').textContent =
-    chosen === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
-  document.querySelector('meta[name="theme-color"]').content =
-    chosen === 'dark' ? '#0d0d19' : '#f5f4fb';
+function toast(message, bad=false) {
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.remove("hidden");
+ el.style.borderColor=bad?"var(--danger)":"var(--success)";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.classList.add("hidden"),3500);
 }
-
-function toggleTheme() {
-  const next =
-    document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('studentms-theme', next);
-  applyTheme(next);
+async function api(path, options={}) {
+ const config={credentials:"same-origin",...options,headers:{...(options.headers||{})}};
+ if(options.body && typeof options.body!=="string"){
+   config.headers["Content-Type"]="application/json";
+   config.body=JSON.stringify(options.body);
+ }
+ const response=await fetch(path,config);
+ const raw=await response.text();
+ let data={};
+ try{data=raw?JSON.parse(raw):{}}catch{data={message:raw};}
+ if(!response.ok) throw new Error(data.error||data.message||"Request failed ("+response.status+")");
+ return data;
 }
-
-applyTheme(localStorage.getItem('studentms-theme') || 'light');
-
-/* API */
-
-async function api(url, opts = {}) {
-  const r = await fetch('/api' + url, {
-    credentials:'same-origin',
-    headers:{
-      'Content-Type':'application/json',
-      ...(opts.headers || {})
-    },
-    ...opts
-  });
-
-  const d = await r.json().catch(() => ({}));
-
-  if (!r.ok) {
-    throw Error(d.error || d.message || 'Request failed');
-  }
-
-  return d;
+function money(n){return Number(n||0).toLocaleString();}
+function showAuthBox(which){
+ ["loginBox","registerBox","recoverBox","ownerBox"].forEach(id=>$(id).classList.add("hidden"));
+ $(which).classList.remove("hidden");
+ $("authMessage").classList.add("hidden");
 }
-
-/* AUTHENTICATION */
-
-function showAuth(mode = 'login') {
-  $('auth').classList.remove('hidden');
-  $('authTitle').textContent =
-    mode === 'register' ? 'Student registration' : 'Sign in';
-  $('loginForm').classList.toggle('hidden',mode === 'register');
-  $('registerForm').classList.toggle('hidden',mode !== 'register');
-  $('authMsg').classList.add('hidden');
-  $('auth').scrollIntoView({behavior:'smooth'});
+function showAuthMessage(msg,bad=false){
+ $("authMessage").textContent=msg;
+ $("authMessage").classList.remove("hidden");
+ $("authMessage").classList.toggle("error",bad);
 }
-
-function hideAuth() {
-  $('auth').classList.add('hidden');
+function setTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ localStorage.setItem("studentms_theme",theme);
+ $("themeBtn").textContent=theme==="dark"?"☀️ Light mode":"🌙 Dark mode";
 }
+$("themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+setTheme(localStorage.getItem("studentms_theme")||"dark");
 
-function renderHeader() {
-  const account = me
-    ? `<span class="account-info">${esc(me.display_name)} · ${Number(me.credits)} credits</span>`
-    : '';
+$("showRegister").onclick=e=>{e.preventDefault();showAuthBox("registerBox")};
+$("showRecover").onclick=e=>{e.preventDefault();showAuthBox("recoverBox")};
+$("showOwner").onclick=e=>{e.preventDefault();showAuthBox("ownerBox")};
+document.querySelectorAll(".backLogin").forEach(a=>a.onclick=e=>{e.preventDefault();showAuthBox("loginBox")});
 
-  $('accountNav').innerHTML = `
-    <button class="alt" id="themeButton" onclick="toggleTheme()">Theme</button>
-    ${me ? '' : ''}
-    <button class="alt" onclick="openCart()">🛒 Cart (<span id="cartCount">${cartCount()}</span>)</button>
-    ${account}
-    ${me
-      ? '<button class="alt" onclick="logout()">Sign out</button>'
-      : '<button onclick="showAuth(\'login\')">Sign in</button>'}
-  `;
+$("loginBtn").onclick=async()=>{
+ try{
+  const data=await api("/api/login",{method:"POST",body:{username:$("loginUser").value.trim(),password:$("loginPass").value}});
+  await boot();
+ }catch(e){showAuthMessage(e.message,true)}
+};
+$("registerBtn").onclick=async()=>{
+ try{
+  const data=await api("/api/register",{method:"POST",body:{
+   username:$("regUser").value.trim(),displayName:$("regName").value.trim(),
+   password:$("regPass").value,recoveryKey:$("regKey").value
+  }});
+  showAuthBox("loginBox");
+  showAuthMessage(data.message||"Registration submitted. Your account may need staff approval.");
+ }catch(e){showAuthMessage(e.message,true)}
+};
+$("recoverBtn").onclick=async()=>{
+ try{
+  const data=await api("/api/recover",{method:"POST",body:{
+   username:$("recoverUser").value.trim(),recoveryKey:$("recoverKey").value,newPassword:$("recoverPass").value
+  }});
+  showAuthBox("loginBox");showAuthMessage(data.message||"Recovery request completed.");
+ }catch(e){showAuthMessage(e.message,true)}
+};
+$("ownerBtn").onclick=async()=>{
+ try{
+  const data=await api("/api/setup-owner",{method:"POST",body:{
+   secret:$("ownerSecret").value,username:$("ownerUser").value.trim(),
+   displayName:$("ownerName").value.trim(),password:$("ownerPass").value,recoveryKey:$("ownerKey").value
+  }});
+  showAuthBox("loginBox");showAuthMessage(data.message||"Owner setup completed. Please sign in.");
+ }catch(e){showAuthMessage(e.message,true)}
+};
+$("logoutBtn").onclick=async()=>{
+ try{await api("/api/logout",{method:"POST"});}catch{}
+ me=null;cart=[];saveCart();
+ $("appArea").classList.add("hidden");$("authArea").classList.remove("hidden");
+ $("logoutBtn").classList.add("hidden");$("userLabel").textContent="";
+ showAuthBox("loginBox");
+};
 
-  applyTheme(document.documentElement.dataset.theme);
+async function boot(){
+ try{
+  const data=await api("/api/me");
+  me=data.user||data;
+  if(!me||!me.id)throw new Error("Please sign in.");
+  $("authArea").classList.add("hidden");
+  $("appArea").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("userLabel").textContent=(me.display_name||me.displayName||me.username)+" · "+money(me.credits)+" credits";
+  $("staffNav").classList.toggle("hidden",!["admin","owner"].includes(me.role));
+  $("ownerNav").classList.toggle("hidden",me.role!=="owner");
+  await loadPage("home");
+ }catch(e){
+  $("appArea").classList.add("hidden");$("authArea").classList.remove("hidden");
+ }
 }
-
-function showLoggedIn() {
-  $('welcomeScreen').classList.add('hidden');
-  $('appView').classList.remove('hidden');
-  $('mainNav').classList.remove('hidden');
-  renderHeader();
+$("navigation").onclick=e=>{
+ const b=e.target.closest("[data-page]");
+ if(!b)return;
+ document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+ loadPage(b.dataset.page);
+};
+function saveCart(){localStorage.setItem("studentms_cart",JSON.stringify(cart));}
+function page(title,subtitle=""){
+ return `<h1>${esc(title)}</h1>${subtitle?`<p class="muted">${esc(subtitle)}</p>`:""}`;
 }
-
-function showLoggedOut() {
-  me = null;
-  cart = [];
-  productCache = [];
-
-  $('welcomeScreen').classList.remove('hidden');
-  $('appView').classList.add('hidden');
-  $('mainNav').classList.add('hidden');
-  $('auth').classList.add('hidden');
-  closeCart();
-  renderHeader();
-  updateCartCount();
+function formField(label,id,placeholder="",type="text"){
+ return `<label>${esc(label)}</label><input id="${id}" type="${type}" placeholder="${esc(placeholder)}">`;
 }
-
-/* NAVIGATION */
-
-function setNav(link) {
-  document.querySelectorAll('#mainNav a').forEach(a => a.classList.remove('active'));
-  link.classList.add('active');
+function areaField(label,id,placeholder=""){
+ return `<label>${esc(label)}</label><textarea id="${id}" placeholder="${esc(placeholder)}"></textarea>`;
 }
-
-function selectTab(button) {
-  document.querySelectorAll('#dashboardTabs button').forEach(b => {
-    b.classList.remove('active');
-    b.classList.add('alt');
-  });
-  button.classList.add('active');
-  button.classList.remove('alt');
+function button(label,action,cls="primary",extra=""){
+ return `<button class="${cls}" data-action="${action}" ${extra}>${esc(label)}</button>`;
 }
-
-/* LOGIN AND REGISTRATION */
-
-async function login() {
-  try {
-    await api('/login',{
-      method:'POST',
-      body:JSON.stringify({
-        username:$('loginUser').value,
-        password:$('loginPass').value
-      })
-    });
-    await loadMe();
-  } catch(e) {
-    showAuthMessage(e.message);
-  }
+function empty(msg){return `<div class="notice">${esc(msg)}</div>`}
+async function loadPage(name){
+ currentPage=name;
+ const root=$("pageContent");
+ root.innerHTML=`<div class="panel">Loading...</div>`;
+ try{
+  const pages={
+   home:homePage,market:marketPage,shops:shopsPage,cart:cartPage,
+   orders:ordersPage,credits:creditsPage,messages:messagesPage,
+   notifications:notificationsPage,leaderboards:leaderboardsPage,
+   stock:stockPage,account:accountPage,staff:staffPage,owner:ownerPage
+  };
+  root.innerHTML=await (pages[name]||homePage)();
+ }catch(e){root.innerHTML=`<div class="panel"><h2>Could not load this page</h2><p class="error">${esc(e.message)}</p><button class="secondary" data-action="reload">Try again</button></div>`}
 }
-
-async function register() {
-  try {
-    const d = await api('/register',{
-      method:'POST',
-      body:JSON.stringify({
-        username:$('regUser').value,
-        displayName:$('regName').value,
-        password:$('regPass').value,
-        recoveryKey:$('regRecovery').value
-      })
-    });
-    showAuthMessage(d.message || 'Registration submitted.');
-  } catch(e) {
-    showAuthMessage(e.message);
-  }
+async function homePage(){
+ const [orders,transactions,announcements]=await Promise.all([
+  api("/api/orders").catch(()=>[]),api("/api/transactions").catch(()=>[]),
+  api("/api/announcements").catch(()=>[])
+ ]);
+ const orderList=Array.isArray(orders)?orders:orders.orders||[];
+ const announcementList=Array.isArray(announcements)?announcements:announcements.announcements||[];
+ return page("Welcome, "+(me.display_name||me.displayName||me.username),"Your StudentMS dashboard.")+
+ `<div class="grid">
+ <div class="card"><div class="muted">Available credits</div><div class="stat">${money(me.credits)}</div></div>
+ <div class="card"><div class="muted">Your role</div><div class="stat">${esc(me.role||"student")}</div></div>
+ <div class="card"><div class="muted">Your orders</div><div class="stat">${orderList.length}</div></div>
+ <div class="card"><div class="muted">Cart items</div><div class="stat">${cart.reduce((a,b)=>a+b.quantity,0)}</div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h2>Announcements</h2>
+ ${announcementList.length?announcementList.map(a=>`<div class="item"><b>${esc(a.title)}</b><p>${esc(a.body)}</p><span class="muted small">${esc(a.created_at||"")}</span></div>`).join(""):empty("No announcements yet.")}</div>
+ <div class="panel"><h2>Quick actions</h2><div class="row">
+ ${button("Browse marketplace","go-market")}
+ ${button("View orders","go-orders","secondary")}
+ ${button("Transfer credits","go-credits","secondary")}
+ </div></div>`;
 }
-
-function showAuthMessage(message) {
-  $('authMsg').textContent = message;
-  $('authMsg').classList.remove('hidden');
+async function marketPage(){
+ const [p,c]=await Promise.all([
+  api("/api/products").catch(()=>[]),api("/api/categories").catch(()=>[])
+ ]);
+ products=Array.isArray(p)?p:p.products||[];
+ categories=Array.isArray(c)?c:c.categories||[];
+ return page("Marketplace","Discover products listed by students.")+
+ `<div class="panel"><div class="row">
+ <div><label>Search products</label><input id="marketSearch" placeholder="Search by product name..."></div>
+ <div><label>Category</label><select id="marketCategory"><option value="">All categories</option>${categories.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></div>
+ <div style="flex:0 0 auto;align-self:end">${button("Search","search-market")}</div>
+ </div></div><div id="productGrid" class="grid">${renderProducts(products)}</div>`;
 }
-
-async function logout() {
-  try {
-    await api('/logout',{method:'POST'});
-  } catch(e) {
-    console.error(e);
-  }
-  showLoggedOut();
-  window.scrollTo({top:0,behavior:'smooth'});
+function renderProducts(list){
+ if(!list.length)return empty("No products found.");
+ return list.map(p=>`<article class="card">
+ <h3>${esc(p.name||p.title)}</h3><p class="muted small">${esc(p.description||"No description")}</p>
+ <div class="product-price">${money(p.price)} credits</div>
+ <p class="small muted">Stock: ${money(p.stock)} · ${esc(p.shop_name||"Student shop")}</p>
+ <div class="item-actions">
+ <button class="primary" data-action="add-cart" data-id="${esc(p.id)}" ${Number(p.stock)<=0?"disabled":""}>Add to cart</button>
+ <button class="secondary" data-action="reviews" data-id="${esc(p.id)}">Reviews</button>
+ <button class="secondary" data-action="report" data-type="product" data-id="${esc(p.id)}">Report</button>
+ </div></article>`).join("");
 }
-
-/* LOAD ACCOUNT */
-
-async function loadMe() {
-  try {
-    const d = await api('/me');
-    me = d.user;
-
-    showLoggedIn();
-
-    $('welcome').textContent = 'Welcome, ' + me.display_name;
-    $('balance').textContent = me.credits + ' credits';
-    $('role').textContent = me.role;
-
-    $('dashboardTitle').textContent =
-      me.role === 'owner' ? 'Owner dashboard' :
-      me.role === 'admin' ? 'Admin dashboard' : 'My dashboard';
-
-    $('staffTab').classList.toggle(
-      'hidden',!['owner','admin'].includes(me.role)
-    );
-
-    await Promise.all([
-      loadProducts(),
-      loadShops(),
-      loadAnnouncements(),
-      loadBoards(),
-      loadMyShops()
-    ]);
-  } catch(e) {
-    showLoggedOut();
-  }
+async function searchMarket(){
+ const search=$("marketSearch").value.trim(),categoryId=$("marketCategory").value;
+ const p=await api("/api/products?search="+encodeURIComponent(search)+"&categoryId="+encodeURIComponent(categoryId));
+ products=Array.isArray(p)?p:p.products||[];
+ $("productGrid").innerHTML=renderProducts(products);
 }
-
-/* CART */
-
-function cartCount() {
-  return cart.reduce((sum,item) => sum + item.quantity,0);
+async function shopsPage(){
+ const s=await api("/api/shops").catch(()=>[]);
+ shops=Array.isArray(s)?s:s.shops||[];
+ return page("Shops","Browse student-run shops.")+
+ `<div class="panel"><h2>Create a shop</h2>${formField("Shop name","shopName","Your shop name")}${areaField("Description","shopDescription","Describe your shop")}
+ ${button("Create shop","create-shop")}</div><div class="grid">${shops.length?shops.map(s=>`<div class="card"><h3>${esc(s.name)}</h3><p class="muted">${esc(s.description||"")}</p><span class="pill">${esc(s.owner_name||s.username||"Student seller")}</span></div>`).join(""):empty("No shops yet.")}</div>`;
 }
-
-function updateCartCount() {
-  const count = $('cartCount');
-  if (count) count.textContent = cartCount();
+function cartPage(){
+ const rows=cart.map(item=>{
+  const p=products.find(x=>String(x.id)===String(item.productId));
+  return `<div class="item"><b>${esc(item.name||p?.name||"Product")}</b><p class="muted">${money(item.price||p?.price)} credits each</p>
+  <div class="row"><label>Quantity</label><input type="number" min="1" max="99" value="${item.quantity}" data-cart-qty="${esc(item.productId)}">
+  <button class="danger" data-action="remove-cart" data-id="${esc(item.productId)}">Remove</button></div></div>`;
+ }).join("");
+ const total=cart.reduce((sum,x)=>sum+Number(x.price||0)*x.quantity,0);
+ return page("Your cart","Review your items before checkout.")+
+ `<div class="panel">${rows||empty("Your cart is empty.")}<hr><h2>Total: ${money(total)} credits</h2>
+ ${button("Checkout","checkout", "primary",cart.length?"":"disabled")}
+ <p class="small muted">Checkout uses virtual credits from your StudentMS balance.</p></div>`;
 }
-
-function openCart() {
-  $('cartPanel').classList.remove('hidden');
-  renderCart();
+async function ordersPage(){
+ const result=await api("/api/orders");
+ const list=Array.isArray(result)?result:result.orders||[];
+ return page("Orders","Your purchase history.")+
+ `<div class="panel">${list.length?list.map(o=>`<div class="item"><b>Order #${esc(o.id)}</b><p>${esc(o.status||"Placed")} · ${money(o.total||o.total_credits)} credits</p><span class="muted small">${esc(o.created_at||"")}</span></div>`).join(""):empty("You have no orders yet.")}</div>`;
 }
-
-function closeCart() {
-  $('cartPanel').classList.add('hidden');
+async function creditsPage(){
+ const [tx]=await Promise.all([api("/api/transactions")]);
+ const list=Array.isArray(tx)?tx:tx.transactions||[];
+ return page("Credits","Transfer virtual credits and review your history.")+
+ `<div class="panel"><h2>Transfer credits</h2>
+ ${formField("Recipient username","transferUser","Username")}
+ ${formField("Amount","transferAmount","Number","number")}
+ ${formField("Reason (optional)","transferReason","Reason")}
+ ${button("Send credits","transfer")}</div>
+ <div class="panel"><h2>Transaction history</h2>${list.length?list.map(t=>`<div class="item"><b>${esc(t.description||t.reason||t.type||"Transaction")}</b><p>${money(t.amount)} credits</p><span class="muted small">${esc(t.created_at||"")}</span></div>`).join(""):empty("No transactions yet.")}</div>`;
 }
-
-function addCart(id,price,title,stock) {
-  if (!me) {
-    alert('Please sign in first.');
-    showAuth('login');
-    return;
-  }
-
-  const product = productCache.find(p => Number(p.id) === Number(id));
-  if (!product) {
-    alert('Product information is unavailable. Refresh the marketplace.');
-    return;
-  }
-
-  if (Number(stock) <= 0) {
-    alert('This product is out of stock.');
-    return;
-  }
-
-  const old = cart.find(x => Number(x.productId) === Number(id));
-  const currentQuantity = old ? old.quantity : 0;
-
-  if (currentQuantity >= Number(stock)) {
-    alert('You have added all currently available stock.');
-    return;
-  }
-
-  if (old) {
-    old.quantity++;
-  } else {
-    cart.push({
-      productId:Number(id),
-      quantity:1,
-      title:String(title),
-      price:Number(price),
-      stock:Number(stock)
-    });
-  }
-
-  updateCartCount();
-  renderCart();
-  openCart();
+async function messagesPage(){
+ const result=await api("/api/conversations").catch(()=>[]);
+ const list=Array.isArray(result)?result:result.conversations||[];
+ return page("Messages","Chat with other StudentMS users.")+
+ `<div class="panel"><h2>Find a user</h2>${formField("Username search","userSearch","Search username")}
+ ${button("Search users","search-users")}<div id="userResults"></div></div>
+ <div class="panel"><h2>Your conversations</h2>${list.length?list.map(c=>`<div class="item"><b>${esc(c.username||c.display_name||"User")}</b><div class="item-actions"><button class="secondary" data-action="open-chat" data-id="${esc(c.other_id||c.user_id||c.id)}" data-name="${esc(c.username||"User")}">Open chat</button></div></div>`).join(""):empty("No conversations yet.")}</div>
+ <div id="chatBox"></div>`;
 }
-
-function changeQuantity(id,change) {
-  const item = cart.find(x => Number(x.productId) === Number(id));
-  if (!item) return;
-
-  const next = item.quantity + change;
-
-  if (next <= 0) {
-    removeCartItem(id);
-    return;
-  }
-
-  if (next > item.stock) {
-    alert('Only ' + item.stock + ' available.');
-    return;
-  }
-
-  item.quantity = next;
-  renderCart();
-  updateCartCount();
+async function notificationsPage(){
+ const result=await api("/api/notifications");
+ const list=Array.isArray(result)?result:result.notifications||[];
+ return page("Notifications","Updates about your account.")+
+ `<div class="panel">${button("Mark all as read","read-all","secondary")}
+ ${list.length?list.map(n=>`<div class="item"><b>${esc(n.title||"Notification")}</b><p>${esc(n.body||n.message||"")}</p><span class="pill">${esc(n.is_read?"Read":"Unread")}</span>
+ ${!n.is_read?button("Mark as read","read-one","secondary",`data-id="${esc(n.id)}"`):""}</div>`).join(""):empty("You're all caught up.")}</div>`;
 }
-
-function removeCartItem(id) {
-  cart = cart.filter(x => Number(x.productId) !== Number(id));
-  renderCart();
-  updateCartCount();
+async function leaderboardsPage(){
+ const data=await api("/api/leaderboards");
+ const section=(title,items,key)=>`<div class="panel"><h2>${title}</h2>${(items||[]).length?(items||[]).map((x,i)=>`<div class="item"><b>#${i+1} ${esc(x.display_name||x.username||x.name||"Student")}</b><span class="muted"> · ${esc(x[key]??x.total??"")}</span></div>`).join(""):empty("No results yet.")}</div>`;
+ return page("Leaderboards","Celebrate the StudentMS community.")+
+ section("Richest students",data.richest,"credits")+
+ section("Top sellers",data.topSellers,"sales")+
+ section("Popular products",data.popularProducts,"sales");
 }
-
-function clearCart() {
-  cart = [];
-  renderCart();
-  updateCartCount();
+async function stockPage(){
+ const result=await api("/api/my/stock-requests");
+ const list=Array.isArray(result)?result:result.requests||[];
+ return page("Stock requests","Ask staff to add stock to your product.")+
+ `<div class="panel"><h2>Request stock</h2>
+ ${formField("Product ID","stockProduct","Your product ID","number")}
+ ${formField("Quantity","stockQuantity","Quantity","number")}
+ <label>Request type</label><select id="stockType"><option value="free">Free stock request</option><option value="paid">Paid stock request</option></select>
+ ${button("Submit request","stock-submit")}</div>
+ <div class="panel"><h2>Your requests</h2>${list.length?list.map(r=>`<div class="item">Product #${esc(r.product_id)} · ${money(r.quantity)} units · ${esc(r.status)} <span class="muted small">${esc(r.reason||"")}</span></div>`).join(""):empty("No stock requests.")}</div>`;
 }
-
-function renderCart() {
-  const contents = $('cartContents');
-
-  if (!cart.length) {
-    contents.innerHTML = '<div class="empty">Your cart is empty.<br>Find something in the marketplace!</div>';
-    $('cartTotal').textContent = '0 credits';
-    $('cartBalance').textContent = '';
-    $('checkoutButton').disabled = true;
-    updateCartCount();
-    return;
-  }
-
-  const total = cart.reduce((sum,item) =>
-    sum + item.price * item.quantity,0
-  );
-
-  contents.innerHTML = cart.map(item => `
-    <div class="cart-item">
-      <div class="row between">
-        <b>${esc(item.title)}</b>
-        <button class="danger small" onclick="removeCartItem(${Number(item.productId)})">Remove</button>
-      </div>
-      <p class="price">${item.price} credits each</p>
-      <div class="row between">
-        <div class="cart-quantity">
-          <button class="alt" onclick="changeQuantity(${Number(item.productId)},-1)">−</button>
-          <b>${item.quantity}</b>
-          <button class="alt" onclick="changeQuantity(${Number(item.productId)},1)">+</button>
-        </div>
-        <b>${item.price * item.quantity} credits</b>
-      </div>
-    </div>
-  `).join('');
-
-  $('cartTotal').textContent = total + ' credits';
-  $('cartBalance').textContent =
-    me ? 'Your balance: ' + me.credits + ' credits' : '';
-  $('checkoutButton').disabled = !me;
-  updateCartCount();
+async function accountPage(){
+ return page("Account settings","Manage your StudentMS account.")+
+ `<div class="panel"><h2>Change password</h2>
+ ${formField("Current password","currentPassword","","password")}
+ ${formField("New password","newPassword","","password")}
+ ${button("Change password","change-password")}</div>
+ <div class="panel"><h2>Change recovery key</h2>
+ ${formField("Current password","keyPassword","","password")}
+ ${formField("New recovery key","newRecoveryKey","","password")}
+ ${button("Change recovery key","change-key")}</div>
+ <div class="panel"><h2>Report a problem</h2>
+ <label>What are you reporting?</label><select id="reportType"><option value="user">User</option><option value="product">Product</option><option value="shop">Shop</option><option value="other">Other</option></select>
+ ${formField("Target ID (if applicable)","reportTarget","ID")}
+ ${formField("Reason","reportReason","Reason")}
+ ${areaField("Details","reportDetails","Explain the issue")}
+ ${button("Submit report","submit-report")}</div>
+ <div class="panel"><h2>Appeal a suspension</h2>${areaField("Appeal reason","appealReason","Explain why you are appealing")}
+ ${button("Submit appeal","submit-appeal")}</div>
+ <div class="panel"><h2>My appeals</h2><div id="myAppeals">${button("Load appeals","load-appeals","secondary")}</div></div>`;
 }
-
-async function checkout() {
-  if (!me) {
-    alert('Please sign in first.');
-    return;
-  }
-
-  if (!cart.length) return;
-
-  const total = cart.reduce((sum,item) =>
-    sum + item.price * item.quantity,0
-  );
-
-  if (total > Number(me.credits)) {
-    alert('You do not have enough credits for this purchase.');
-    return;
-  }
-
-  if (!confirm('Confirm purchase for ' + total + ' credits?')) return;
-
-  $('checkoutButton').disabled = true;
-
-  try {
-    const items = cart.map(item => ({
-      productId:item.productId,
-      quantity:item.quantity
-    }));
-
-    const d = await api('/checkout',{
-      method:'POST',
-      body:JSON.stringify({items})
-    });
-
-    cart = [];
-    closeCart();
-    alert('Order #' + d.orderId + ' completed!');
-    await loadMe();
-    updateCartCount();
-  } catch(e) {
-    alert(e.message);
-    $('checkoutButton').disabled = false;
-  }
+async function staffPage(){
+ const perms=me.permissions||{};
+ const allowed=key=>me.role==="owner"||perms[key]===true;
+ let html=page("Staff panel","Moderation and marketplace management.");
+ if(allowed("manage_users"))html+=`<div class="panel"><h2>User management</h2>${button("Load users","staff-users","secondary")}<div id="staffUsers"></div></div>`;
+ if(allowed("manage_credits"))html+=`<div class="panel"><h2>Adjust credits</h2>${formField("User ID","creditUser","User ID","number")}${formField("Amount (negative to remove)","creditAmount","Amount","number")}${formField("Reason","creditReason","Reason")}${button("Adjust credits","staff-credits")}</div>`;
+ if(allowed("manage_stock"))html+=`<div class="panel"><h2>Stock requests</h2>${button("Load stock requests","staff-stock","secondary")}<div id="staffStock"></div></div>`;
+ if(allowed("manage_reviews"))html+=`<div class="panel"><h2>Review moderation</h2>${button("Load reviews","staff-reviews","secondary")}<div id="staffReviews"></div></div>`;
+ if(allowed("manage_reports"))html+=`<div class="panel"><h2>Reports</h2>${button("Load reports","staff-reports","secondary")}<div id="staffReports"></div></div>
+ <div class="panel"><h2>Appeals</h2>${button("Load appeals","staff-appeals","secondary")}<div id="staffAppeals"></div></div>`;
+ if(allowed("manage_announcements"))html+=`<div class="panel"><h2>Publish announcement</h2>${formField("Title","announcementTitle","Title")}${areaField("Message","announcementBody","Announcement")}${button("Publish","publish-announcement")}</div>`;
+ if(allowed("manage_categories"))html+=`<div class="panel"><h2>Create category</h2>${formField("Category name","categoryName","Name")}${button("Create category","create-category")}</div>`;
+ if(allowed("view_activity"))html+=`<div class="panel"><h2>Activity log</h2>${button("Load activity","staff-activity","secondary")}<div id="staffActivity"></div></div>`;
+ if(html===page("Staff panel","Moderation and marketplace management."))html+=empty("Your staff account has no management permissions.");
+ return html;
 }
-
-/* MARKETPLACE */
-
-async function loadProducts() {
-  if (!me) return;
-
-  try {
-    const d = await api('/products?search=' + encodeURIComponent($('search').value));
-    productCache = Array.isArray(d) ? d : [];
-
-    $('products').innerHTML = productCache.map(p => `
-      <article class="card">
-        ${
-          p.image_url
-          ? `<img class="product-img" src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy">`
-          : '<div class="product-img"></div>'
-        }
-        <h3>${esc(p.title)}</h3>
-        <p class="muted">${esc(p.shop)} · ${esc(p.seller)}</p>
-        <p>${esc(p.description || '')}</p>
-        <div class="row between">
-          <span class="price">${Number(p.price)} credits</span>
-          <button
-            ${Number(p.stock) <= 0 ? 'disabled' : ''}
-            onclick="addCart(${Number(p.id)},${Number(p.price)},'${js(p.title)}',${Number(p.stock)})">
-            ${Number(p.stock) <= 0 ? 'Out of stock' : 'Add to cart'}
-          </button>
-        </div>
-        <small class="muted">${Number(p.stock)} available</small>
-      </article>
-    `).join('') || '<p class="muted">No listings found.</p>';
-
-  } catch(e) {
-    $('products').textContent = e.message;
-  }
+async function ownerPage(){
+ return page("Owner panel","Manage administrator access.")+
+ `<div class="panel"><h2>Promote user to admin</h2>${formField("User ID","adminUserId","User ID","number")}${button("Promote to admin","promote-admin")}</div>
+ <div class="panel"><h2>Administrator permissions</h2>${formField("Admin user ID","permAdminId","User ID","number")}
+ <div class="grid">${["manage_users","manage_credits","manage_stock","manage_reviews","manage_reports","manage_announcements","manage_categories","view_activity"].map(k=>`<label><input type="checkbox" id="perm_${k}" style="width:auto"> ${k.replaceAll("_"," ")}</label>`).join("")}</div>
+ ${button("Save permissions","save-permissions")}</div>
+ <div class="panel"><h2>Remove administrator</h2>${formField("Admin user ID","removeAdminId","User ID","number")}${button("Remove admin","remove-admin","danger")}</div>`;
 }
-
-/* SHOPS */
-
-async function loadShops() {
-  if (!me) return;
-
-  try {
-    const d = await api('/shops');
-
-    $('shopsList').innerHTML = d.map(s => `
-      <div class="card">
-        <h3>${esc(s.name)}</h3>
-        <p class="muted">By ${esc(s.seller)} · ${s.products} listings</p>
-      </div>
-    `).join('') || '<p class="muted">No shops yet.</p>';
-
-  } catch(e) {
-    $('shopsList').textContent = e.message;
-  }
+async function doAction(action,el){
+ const id=el?.dataset.id;
+ if(action==="reload")return loadPage(currentPage);
+ if(action==="go-market")return loadPage("market");
+ if(action==="go-orders")return loadPage("orders");
+ if(action==="go-credits")return loadPage("credits");
+ if(action==="search-market")return searchMarket();
+ if(action==="add-cart"){
+  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+  const found=cart.find(x=>String(x.productId)===String(p.id));
+  if(found)found.quantity++;else cart.push({productId:p.id,name:p.name||p.title,price:Number(p.price),quantity:1});
+  saveCart();toast("Added to cart.");return;
+ }
+ if(action==="remove-cart"){cart=cart.filter(x=>String(x.productId)!==String(id));saveCart();return loadPage("cart")}
+ if(action==="checkout"){
+  if(!cart.length)return toast("Your cart is empty.",true);
+  const result=await api("/api/checkout",{method:"POST",body:{items:cart.map(x=>({productId:Number(x.productId),quantity:x.quantity}))}});
+  cart=[];saveCart();toast(result.message||"Checkout completed.");await boot();return loadPage("orders");
+ }
+ if(action==="transfer"){
+  const amount=Number($("transferAmount").value);
+  if(!Number.isFinite(amount)||amount<=0)throw Error("Enter a valid amount.");
+  await api("/api/transfer",{method:"POST",body:{username:$("transferUser").value.trim(),amount,reason:$("transferReason").value}});
+  toast("Transfer completed.");await boot();return loadPage("credits");
+ }
+ if(action==="create-shop"){
+  await api("/api/shops",{method:"POST",body:{name:$("shopName").value.trim(),description:$("shopDescription").value}});
+  toast("Shop created.");return loadPage("shops");
+ }
+ if(action==="search-users"){
+  const r=await api("/api/users/search?q="+encodeURIComponent($("userSearch").value.trim()));
+  const list=Array.isArray(r)?r:r.users||[];
+  $("userResults").innerHTML=list.map(u=>`<div class="item">${esc(u.username)} ${button("Message","start-chat","secondary",`data-id="${esc(u.id)}" data-name="${esc(u.username)}"`)}</div>`).join("")||empty("No users found.");
+  return;
+ }
+ if(action==="start-chat"||action==="open-chat"){
+  selectedMessageUser=id;
+  const r=await api("/api/messages?with="+encodeURIComponent(id));
+  const list=Array.isArray(r)?r:r.messages||[];
+  $("chatBox").innerHTML=`<div class="panel"><h2>Chat with ${esc(el.dataset.name||"User")}</h2><div id="chatMessages">${list.map(m=>`<div class="item"><b>${esc(m.sender_name||m.sender_username||"User")}</b><p>${esc(m.body)}</p><span class="muted small">${esc(m.created_at||"")}</span></div>`).join("")||empty("Start the conversation.")}</div>
+  <textarea id="chatBody" placeholder="Write a message..."></textarea>${button("Send message","send-message")}</div>`;
+  return;
+ }
+ if(action==="send-message"){
+  if(!selectedMessageUser)throw Error("Select a conversation first.");
+  await api("/api/messages",{method:"POST",body:{receiverId:Number(selectedMessageUser),body:$("chatBody").value}});
+  toast("Message sent.");return loadPage("messages");
+ }
+ if(action==="read-all"){await api("/api/notifications/read-all",{method:"POST"});toast("Notifications marked as read.");return loadPage("notifications")}
+ if(action==="read-one"){await api("/api/notifications/"+id+"/read",{method:"POST"});return loadPage("notifications")}
+ if(action==="stock-submit"){
+  await api("/api/stock-requests",{method:"POST",body:{productId:Number($("stockProduct").value),quantity:Number($("stockQuantity").value),type:$("stockType").value}});
+  toast("Stock request submitted.");return loadPage("stock");
+ }
+ if(action==="change-password"){
+  await api("/api/account/password",{method:"POST",body:{currentPassword:$("currentPassword").value,newPassword:$("newPassword").value}});
+  toast("Password changed.");return loadPage("account");
+ }
+ if(action==="change-key"){
+  await api("/api/account/recovery-key",{method:"POST",body:{password:$("keyPassword").value,recoveryKey:$("newRecoveryKey").value}});
+  toast("Recovery key changed.");return loadPage("account");
+ }
+ if(action==="submit-report"){
+  await api("/api/reports",{method:"POST",body:{targetType:$("reportType").value,targetId:$("reportTarget").value?Number($("reportTarget").value):null,reason:$("reportReason").value,details:$("reportDetails").value}});
+  toast("Report submitted.");return loadPage("account");
+ }
+ if(action==="submit-appeal"){
+  await api("/api/appeals",{method:"POST",body:{reason:$("appealReason").value}});
+  toast("Appeal submitted.");return loadPage("account");
+ }
+ if(action==="load-appeals"){
+  const r=await api("/api/my/appeals");const list=Array.isArray(r)?r:r.appeals||[];
+  $("myAppeals").innerHTML=list.map(x=>`<div class="item">Appeal #${esc(x.id)} · ${esc(x.status)}<p>${esc(x.reason)}</p></div>`).join("")||empty("No appeals.");
+  return;
+ }
+ if(action==="reviews"){
+  const r=await api("/api/products/"+id+"/reviews");const list=Array.isArray(r)?r:r.reviews||[];
+  $("pageContent").insertAdjacentHTML("beforeend",`<div class="panel"><h2>Product reviews</h2>${list.map(x=>`<div class="item">${"★".repeat(Number(x.rating||0))}<p>${esc(x.body)}</p><span class="muted small">${esc(x.username||"Student")}</span></div>`).join("")||empty("No reviews yet.")}</div>`);
+  return;
+ }
+ if(action==="report"){
+  await loadPage("account");
+  $("reportType").value=el.dataset.type||"product";$("reportTarget").value=id;
+  return;
+ }
+ if(action==="staff-users"){
+  const r=await api("/api/staff/users");const list=Array.isArray(r)?r:r.users||[];
+  $("staffUsers").innerHTML=list.map(u=>`<div class="item"><b>${esc(u.username)}</b> · ${esc(u.role)} · ${esc(u.status)} · ${money(u.credits)} credits
+  <div class="item-actions"><button class="success" data-action="approve-user" data-id="${esc(u.id)}">Approve</button><button class="danger" data-action="suspend-user" data-id="${esc(u.id)}">Suspend</button><button class="secondary" data-action="reactivate-user" data-id="${esc(u.id)}">Reactivate</button></div></div>`).join("")||empty("No users.");
+  return;
+ }
+ if(action==="approve-user"){await api("/api/staff/users/"+id+"/approve",{method:"POST"});toast("User approved.");return loadPage("staff")}
+ if(action==="suspend-user"){
+  const reason=prompt("Reason for suspension:");if(reason===null)return;
+  await api("/api/staff/users/"+id+"/suspend",{method:"POST",body:{reason}});toast("User suspended.");return loadPage("staff");
+ }
+ if(action==="reactivate-user"){await api("/api/staff/users/"+id+"/reactivate",{method:"POST"});toast("User reactivated.");return loadPage("staff")}
+ if(action==="staff-credits"){
+  await api("/api/staff/credits",{method:"POST",body:{userId:Number($("creditUser").value),amount:Number($("creditAmount").value),reason:$("creditReason").value}});
+  toast("Credits adjusted.");return loadPage("staff");
+ }
+ if(action==="staff-stock"){
+  const r=await api("/api/staff/stock-requests");const list=Array.isArray(r)?r:r.requests||[];
+  $("staffStock").innerHTML=list.map(x=>`<div class="item">Request #${esc(x.id)} · Product ${esc(x.product_id)} · ${money(x.quantity)} units · ${esc(x.status)}
+  <div class="item-actions"><button class="success" data-action="approve-stock" data-id="${esc(x.id)}">Approve</button><button class="danger" data-action="reject-stock" data-id="${esc(x.id)}">Reject</button></div></div>`).join("")||empty("No stock requests.");
+  return;
+ }
+ if(action==="approve-stock"){
+  const cost=Number(prompt("Total credit cost (enter 0 for free):","0"));if(!Number.isFinite(cost)||cost<0)return;
+  await api("/api/staff/stock-requests/"+id+"/approve",{method:"POST",body:{cost}});toast("Request approved.");return loadPage("staff");
+ }
+ if(action==="reject-stock"){
+  const reason=prompt("Reason for rejection:")||"";
+  await api("/api/staff/stock-requests/"+id+"/reject",{method:"POST",body:{reason}});toast("Request rejected.");return loadPage("staff");
+ }
+ if(action==="staff-reviews"){
+  const r=await api("/api/staff/reviews");const list=Array.isArray(r)?r:r.reviews||[];
+  $("staffReviews").innerHTML=list.map(x=>`<div class="item">Review #${esc(x.id)} · ${esc(x.status)}<p>${esc(x.body)}</p><button class="secondary" data-action="moderate-review" data-id="${esc(x.id)}">Toggle visibility</button></div>`).join("")||empty("No reviews.");
+  return;
+ }
+ if(action==="moderate-review"){
+  const status=prompt("Enter active or hidden:","hidden");if(!["active","hidden"].includes(status))return;
+  await api("/api/staff/reviews/"+id+"/moderate",{method:"POST",body:{status,reason:"Staff moderation"}});
+  toast("Review updated.");return loadPage("staff");
+ }
+ if(action==="staff-reports"){
+  const r=await api("/api/staff/reports");const list=Array.isArray(r)?r:r.reports||[];
+  $("staffReports").innerHTML=list.map(x=>`<div class="item"><b>Report #${esc(x.id)}</b> · ${esc(x.target_type)} ${esc(x.target_id)}<p>${esc(x.reason)}: ${esc(x.details)}</p>
+  <button class="secondary" data-action="handle-report" data-id="${esc(x.id)}">Handle report</button></div>`).join("")||empty("No reports.");
+  return;
+ }
+ if(action==="handle-report"){
+  const response=prompt("Staff response:")||"Reviewed";
+  await api("/api/staff/reports/"+id+"/handle",{method:"POST",body:{status:"resolved",response}});
+  toast("Report handled.");return loadPage("staff");
+ }
+ if(action==="staff-appeals"){
+  const r=await api("/api/staff/appeals");const list=Array.isArray(r)?r:r.appeals||[];
+  $("staffAppeals").innerHTML=list.map(x=>`<div class="item">Appeal #${esc(x.id)} · ${esc(x.status)}<p>${esc(x.reason)}</p><button class="secondary" data-action="handle-appeal" data-id="${esc(x.id)}">Review appeal</button></div>`).join("")||empty("No appeals.");
+  return;
+ }
+ if(action==="handle-appeal"){
+  const status=prompt("Enter approved or rejected:","approved");if(!["approved","rejected"].includes(status))return;
+  const response=prompt("Response:")||"";
+  await api("/api/staff/appeals/"+id+"/handle",{method:"POST",body:{status,response}});
+  toast("Appeal reviewed.");return loadPage("staff");
+ }
+ if(action==="publish-announcement"){
+  await api("/api/staff/announcements",{method:"POST",body:{title:$("announcementTitle").value,body:$("announcementBody").value}});
+  toast("Announcement published.");return loadPage("staff");
+ }
+ if(action==="create-category"){
+  await api("/api/staff/categories",{method:"POST",body:{name:$("categoryName").value}});
+  toast("Category created.");return loadPage("staff");
+ }
+ if(action==="staff-activity"){
+  const r=await api("/api/staff/activity");const list=Array.isArray(r)?r:r.activity||[];
+  $("staffActivity").innerHTML=list.map(x=>`<div class="item">${esc(x.action||x.event||"Activity")} · ${esc(x.created_at||"")}</div>`).join("")||empty("No activity.");
+  return;
+ }
+ if(action==="promote-admin"){
+  await api("/api/owner/admins",{method:"POST",body:{userId:Number($("adminUserId").value)}});
+  toast("Admin added.");return loadPage("owner");
+ }
+ if(action==="save-permissions"){
+  const id=$("permAdminId").value;
+  const permissions={};
+  ["manage_users","manage_credits","manage_stock","manage_reviews","manage_reports","manage_announcements","manage_categories","view_activity"].forEach(k=>permissions[k]=$("perm_"+k).checked);
+  await api("/api/owner/admins/"+id+"/permissions",{method:"PUT",body:{permissions}});
+  toast("Permissions saved.");return loadPage("owner");
+ }
+ if(action==="remove-admin"){
+  await api("/api/owner/admins/"+$("removeAdminId").value,{method:"DELETE"});
+  toast("Admin removed.");return loadPage("owner");
+ }
 }
-
-async function loadMyShops() {
-  if (!me) return;
-
-  try {
-    const d = await api('/shops');
-    const mine = d.filter(x => x.seller === me.display_name);
-
-    $('dashContent').innerHTML = `
-      <h3>My shops</h3>
-      ${
-        mine.map(s => `
-          <div class="card">
-            <b>${esc(s.name)}</b>
-            <p class="muted">Shop ID: ${s.id}</p>
-          </div>
-        `).join('') || '<p class="muted">You have not created a shop yet.</p>'
-      }
-      <hr class="divider">
-      <h3>Create a shop</h3>
-      <label>Shop name</label>
-      <input id="newShop" placeholder="Enter shop name">
-      <button onclick="createShop()">Create shop</button>
-      <hr class="divider">
-      <h3>Add a product</h3>
-      <label>Shop ID</label>
-      <input id="shopId" type="number">
-      <label>Product title</label>
-      <input id="pTitle">
-      <label>Description</label>
-      <textarea id="pDesc"></textarea>
-      <label>Category</label>
-      <select id="pCat"></select>
-      <label>Price in credits</label>
-      <input id="pPrice" type="number" min="1">
-      <label>Initial stock (up to 15)</label>
-      <input id="pStock" type="number" min="0" max="15" value="1">
-      <label>One image URL</label>
-      <input id="pImage" type="url" placeholder="https://...">
-      <button onclick="createProduct()">Publish listing</button>
-      <p class="muted">Initial stock is limited to 15 items.</p>
-    `;
-
-    const cats = await api('/categories');
-
-    $('pCat').innerHTML = cats.map(c =>
-      `<option value="${Number(c.id)}">${esc(c.name)}</option>`
-    ).join('');
-
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-async function createShop() {
-  try {
-    await api('/shops',{
-      method:'POST',
-      body:JSON.stringify({name:$('newShop').value})
-    });
-    alert('Shop created.');
-    await loadMyShops();
-    await loadShops();
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-async function createProduct() {
-  try {
-    const stock = Number($('pStock').value);
-
-    if (stock > 15 || stock < 0) {
-      throw Error('Initial stock must be between 0 and 15.');
-    }
-
-    await api('/products',{
-      method:'POST',
-      body:JSON.stringify({
-        shopId:Number($('shopId').value),
-        title:$('pTitle').value,
-        description:$('pDesc').value,
-        categoryId:Number($('pCat').value),
-        price:Number($('pPrice').value),
-        stock,
-        imageUrl:$('pImage').value
-      })
-    });
-
-    alert('Product published.');
-    await loadProducts();
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-/* ANNOUNCEMENTS */
-
-async function loadAnnouncements() {
-  if (!me) return;
-
-  try {
-    const d = await api('/announcements');
-
-    $('announcements').innerHTML = d.map(a => `
-      <div class="card">
-        <b>${esc(a.title)}</b>
-        <p>${esc(a.body)}</p>
-        <small class="muted">By ${esc(a.author)}</small>
-      </div>
-    `).join('') || '<p class="muted">No announcements yet.</p>';
-
-  } catch(e) {
-    $('announcements').textContent = e.message;
-  }
-}
-
-/* LEADERBOARDS */
-
-async function loadBoards() {
-  if (!me) return;
-
-  try {
-    const d = await api('/leaderboards');
-
-    const labels = [
-      ['Richest Students',d.richest],
-      ['Top Sellers',d.topSellers],
-      ['Valuable Collections',d.collections],
-      ['Popular Products',d.popular]
-    ];
-
-    $('leaderboardCards').innerHTML = labels.map(([title,rows]) => `
-      <div class="card">
-        <h3>${title}</h3>
-        ${(rows || []).map((x,i) => `
-          <p>${i+1}. ${esc(x.display_name || x.name)} — ${esc(x.score)}</p>
-        `).join('') || '<p class="muted">No results yet.</p>'}
-      </div>
-    `).join('');
-
-  } catch(e) {
-    $('leaderboardCards').textContent = e.message;
-  }
-}
-
-/* PURCHASE HISTORY */
-
-async function loadOrders() {
-  try {
-    const d = await api('/orders');
-
-    $('dashContent').innerHTML = `
-      <h3>Purchase history</h3>
-      ${
-        d.map(o => `
-          <div class="card">
-            Order #${o.id} · ${esc(o.product_title)}
-            × ${o.quantity} · ${o.unit_price * o.quantity} credits
-          </div>
-        `).join('') || '<p class="muted">No purchases yet.</p>'
-      }
-    `;
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-/* CREDIT HISTORY */
-
-async function loadTransactions() {
-  try {
-    const d = await api('/transactions');
-
-    $('dashContent').innerHTML = `
-      <h3>Credit history</h3>
-      ${
-        d.map(t => `
-          <div class="card">
-            ${t.amount} credits · ${esc(t.reason)}
-            · ${new Date(t.created_at).toLocaleString()}
-          </div>
-        `).join('') || '<p class="muted">No transactions yet.</p>'
-      }
-    `;
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-/* NOTIFICATIONS */
-
-async function loadNotifications() {
-  try {
-    const d = await api('/notifications');
-
-    $('dashContent').innerHTML = `
-      <h3>Notifications</h3>
-      ${
-        d.map(n => `<div class="card">${esc(n.body)}</div>`).join('')
-        || '<p class="muted">No notifications.</p>'
-      }
-    `;
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-/* STAFF PANEL */
-
-async function loadStaff() {
-  try {
-    const d = await api('/staff/users');
-
-    $('dashContent').innerHTML = `
-      <h3>Student approvals and account management</h3>
-      ${
-        d.map(u => `
-          <div class="card">
-            <b>${esc(u.username)}</b>
-            · ${esc(u.display_name)}
-            · ${esc(u.status)}
-            · ${u.credits} credits
-            ${
-              u.status === 'pending'
-              ? `<button onclick="approve(${Number(u.id)})">Approve</button>`
-              : ''
-            }
-          </div>
-        `).join('') || '<p class="muted">No student accounts found.</p>'
-      }
-      <hr class="divider">
-      <h3>Award credits</h3>
-      <label>Student user ID</label>
-      <input id="awardUser" placeholder="Student user ID">
-      <label>Amount</label>
-      <input id="awardAmount" type="number" placeholder="Amount">
-      <label>Reason</label>
-      <input id="awardReason" placeholder="Reason">
-      <button onclick="award()">Award credits</button>
-      <hr class="divider">
-      <h3>Activity log</h3>
-      <button class="alt" onclick="loadActivity()">View log</button>
-    `;
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-async function approve(id) {
-  try {
-    await api('/staff/users/' + id + '/approve',{
-      method:'POST',
-      body:JSON.stringify({reason:'Approved by staff'})
-    });
-    alert('Student approved.');
-    await loadStaff();
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-async function award() {
-  try {
-    await api('/staff/credits',{
-      method:'POST',
-      body:JSON.stringify({
-        userId:Number($('awardUser').value),
-        amount:Number($('awardAmount').value),
-        reason:$('awardReason').value
-      })
-    });
-    alert('Credits awarded.');
-    await loadMe();
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-async function loadActivity() {
-  try {
-    const d = await api('/staff/activity');
-
-    $('dashContent').innerHTML += `
-      <h3>Activity log</h3>
-      ${
-        d.map(x => `
-          <div class="card">
-            ${esc(x.actor || 'System')}
-            · ${esc(x.action)}
-            · ${esc(x.reason)}
-          </div>
-        `).join('')
-      }
-    `;
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-/* SAFE TEXT HELPERS */
-
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g,c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  })[c]);
-}
-
-function js(s) {
-  return String(s ?? '')
-    .replace(/\\/g,'\\\\')
-    .replace(/'/g,"\\'")
-    .replace(/\n/g,'\\n')
-    .replace(/\r/g,'\\r');
-}
-
-/* START */
-
-renderHeader();
-loadMe();
+$("pageContent").addEventListener("click",async e=>{
+ const el=e.target.closest("[data-action]");if(!el)return;
+ const action=el.dataset.action;
+ try{await doAction(action,el)}catch(err){toast(err.message,true)}
+});
+$("pageContent").addEventListener("change",e=>{
+ if(e.target.matches("[data-cart-qty]")){
+  const item=cart.find(x=>String(x.productId)===String(e.target.dataset.cartQty));
+  if(item){item.quantity=Math.max(1,Math.min(99,Number(e.target.value)||1));saveCart();toast("Cart updated.");}
+ }
+});
+(async()=>{
+ try{await boot()}catch{}
+})();
 </script>
-
 </body>
 </html>
