@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,276 +10,322 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0d0d19;
-  --panel: #171728;
-  --panel2: #22223a;
-  --text: #f5f3ff;
-  --muted: #aaa6c0;
-  --purple: #9270ff;
-  --purple-hover: #a68aff;
-  --border: #30304b;
-  --danger: #a83d57;
-  --success: #35b98a;
+  --bg:#0d0d19;
+  --panel:#171728;
+  --panel2:#22223a;
+  --text:#f5f3ff;
+  --muted:#aaa6c0;
+  --purple:#9270ff;
+  --purple-hover:#a68aff;
+  --border:#30304b;
+  --danger:#a83d57;
+  --success:#35b98a;
+  --input:#111120;
+  --hero:#171329;
+  --notice:#28213d;
 }
 
-* { box-sizing: border-box; }
+html[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f5f4fb;
+  --panel:#ffffff;
+  --panel2:#eeecf7;
+  --text:#211d35;
+  --muted:#706b83;
+  --purple:#7651dc;
+  --purple-hover:#6340c2;
+  --border:#dedbea;
+  --danger:#bd3d5a;
+  --success:#16845f;
+  --input:#ffffff;
+  --hero:#eeebfa;
+  --notice:#eee9ff;
+}
+
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px Arial,sans-serif;
+  transition:background .2s,color .2s;
 }
 
-.hidden { display: none !important; }
+.hidden {display:none!important}
 
 header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 17px 6%;
-  background: #101020;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:15px 5%;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:20;
 }
 
 .logo {
-  font-size: 25px;
-  font-weight: 800;
-  white-space: nowrap;
+  font-size:25px;
+  font-weight:800;
+  white-space:nowrap;
 }
 
-.logo span { color: var(--purple); }
+.logo span {color:var(--purple)}
 
 nav {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
+  display:flex;
+  align-items:center;
+  gap:17px;
+  flex-wrap:wrap;
 }
 
 nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 600;
-  transition: color .18s;
+  color:var(--muted);
+  text-decoration:none;
+  font-weight:600;
 }
 
-nav a:hover,
-nav a.active { color: var(--purple-hover); }
+nav a:hover,nav a.active {color:var(--purple)}
 
 button {
-  cursor: pointer;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 11px 16px;
-  background: var(--purple);
-  color: white;
-  font-weight: 700;
-  transition: background .18s, border-color .18s, transform .18s;
+  cursor:pointer;
+  border:1px solid transparent;
+  border-radius:9px;
+  padding:11px 15px;
+  background:var(--purple);
+  color:white;
+  font-weight:700;
+  transition:.18s;
 }
 
 button:hover {
-  background: var(--purple-hover);
-  transform: translateY(-1px);
+  background:var(--purple-hover);
+  transform:translateY(-1px);
 }
 
-button:active {
-  background: #7552db;
-  transform: translateY(0);
+button:active {transform:translateY(0)}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
 }
+
+button.alt {
+  background:var(--panel2);
+  color:var(--text);
+  border-color:var(--border);
+}
+
+button.alt:hover,button.alt.active {
+  background:var(--purple);
+  color:white;
+  border-color:var(--purple);
+}
+
+button.danger {background:var(--danger)}
+button.small {padding:7px 10px;font-size:12px}
 
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--purple-hover);
-  outline-offset: 3px;
+  outline:2px solid var(--purple);
+  outline-offset:3px;
 }
-
-button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-button.alt {
-  background: var(--panel2);
-  color: var(--text);
-  border-color: var(--border);
-}
-
-button.alt:hover,
-button.alt.active {
-  background: #39305e;
-  border-color: var(--purple);
-  color: white;
-}
-
-button.danger { background: var(--danger); }
-
-button.danger:hover { background: #c14b68; }
 
 main {
-  max-width: 1180px;
-  margin: auto;
-  padding: 30px 20px 55px;
+  max-width:1200px;
+  margin:auto;
+  padding:28px 20px 55px;
 }
 
 .hero {
-  text-align: center;
-  padding: 65px 20px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: radial-gradient(ellipse at top, #35245a, #171329 55%, #11111e);
+  text-align:center;
+  padding:65px 20px;
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:radial-gradient(ellipse at top,#493477,var(--hero) 65%);
+}
+
+html[data-theme="light"] .hero {
+  background:radial-gradient(ellipse at top,#ded5ff,var(--hero) 70%);
 }
 
 .hero h1 {
-  font-size: clamp(36px, 6vw, 62px);
-  margin: 12px 0;
+  font-size:clamp(36px,6vw,62px);
+  margin:12px 0;
 }
 
-.gradient { color: #c4aaff; }
-
-.muted { color: var(--muted); }
+.gradient {color:var(--purple)}
+.muted {color:var(--muted)}
 
 .status {
-  color: #c5b6ff;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 1px;
+  color:var(--purple);
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:1px;
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
 }
 
-.between { justify-content: space-between; }
+.between {justify-content:space-between}
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-  gap: 15px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+  gap:15px;
 }
 
-.card, .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px;
-  margin: 12px 0;
+.card,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin:12px 0;
 }
 
-.card h3 { margin-top: 5px; }
+.card h3 {margin-top:5px}
 
 .product-img {
-  width: 100%;
-  height: 155px;
-  object-fit: cover;
-  background: #292342;
-  border-radius: 10px;
+  width:100%;
+  height:155px;
+  object-fit:cover;
+  background:var(--panel2);
+  border-radius:10px;
 }
 
 .price {
-  color: #c7adff;
-  font-weight: bold;
+  color:var(--purple);
+  font-weight:bold;
 }
 
-.section { margin: 32px 0; }
+.section {margin:32px 0}
+.section h2 {margin-bottom:8px}
 
-.section h2 { margin-bottom: 8px; }
-
-input, textarea, select {
-  width: 100%;
-  padding: 12px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: #111120;
-  color: var(--text);
-  margin: 6px 0 13px;
+input,textarea,select {
+  width:100%;
+  padding:12px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--input);
+  color:var(--text);
+  margin:6px 0 13px;
 }
 
-input::placeholder, textarea::placeholder {
-  color: #77738e;
+input::placeholder,textarea::placeholder {
+  color:var(--muted);
 }
 
-input:focus, textarea:focus, select:focus {
-  border-color: var(--purple);
-  outline: none;
-}
-
-textarea { min-height: 85px; resize: vertical; }
-
-label {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.form { max-width: 480px; }
+textarea {min-height:85px;resize:vertical}
+label {font-size:13px;color:var(--muted)}
+.form {max-width:480px}
 
 .tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 20px 0;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:20px 0;
 }
 
 .notice {
-  padding: 13px;
-  background: #28213d;
-  border: 1px solid #48376c;
-  border-radius: 9px;
-  color: #ded3ff;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
+  padding:13px;
+  background:var(--notice);
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:var(--text);
+  margin:12px 0;
+  overflow-wrap:anywhere;
 }
 
 .account-info {
-  color: #c9bbff;
-  font-size: 13px;
-  font-weight: bold;
+  color:var(--purple);
+  font-size:13px;
+  font-weight:bold;
 }
 
 footer {
-  padding: 28px 6%;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
+  padding:28px 6%;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
 }
 
 .divider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 24px 0;
+  border:0;
+  border-top:1px solid var(--border);
+  margin:24px 0;
 }
 
-@media(max-width: 720px) {
+#cartPanel {
+  position:fixed;
+  z-index:50;
+  top:75px;
+  right:20px;
+  width:min(420px,calc(100vw - 30px));
+  max-height:80vh;
+  overflow:auto;
+  box-shadow:0 12px 45px #0004;
+}
+
+.cart-item {
+  border-bottom:1px solid var(--border);
+  padding:12px 0;
+}
+
+.cart-item:last-child {border-bottom:0}
+
+.cart-quantity {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.cart-quantity button {
+  padding:6px 10px;
+}
+
+.empty {
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.header-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+@media(max-width:850px) {
   header {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items:flex-start;
+    flex-wrap:wrap;
   }
-
-  nav { gap: 13px; }
-
-  .hero { padding: 45px 15px; }
+  nav {order:3;width:100%}
+  .header-actions {margin-left:auto}
 }
 
-@media(max-width: 450px) {
-  main { padding: 20px 13px 40px; }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  header { padding: 15px 18px; }
+@media(max-width:500px) {
+  main {padding:20px 13px 40px}
+  .grid {grid-template-columns:1fr}
+  header {padding:14px}
+  .hero {padding:42px 14px}
+  nav {gap:12px}
+  nav a {font-size:13px}
+  .header-actions button {padding:9px 10px;font-size:12px}
 }
 </style>
 </head>
@@ -296,28 +342,41 @@ footer {
     <a href="#leaderboards" onclick="setNav(this)">Leaderboards</a>
   </nav>
 
-  <div id="accountNav">
+  <div class="header-actions" id="accountNav">
+    <button class="alt" id="themeButton" onclick="toggleTheme()">☀️ Light mode</button>
+    <button class="alt" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
     <button onclick="showAuth('login')">Sign in</button>
   </div>
 </header>
 
+<div id="cartPanel" class="panel hidden">
+  <div class="row between">
+    <h2 style="margin:0">🛒 Your cart</h2>
+    <button class="alt small" onclick="closeCart()">Close</button>
+  </div>
+  <div id="cartContents"></div>
+  <hr class="divider">
+  <div class="row between">
+    <b>Total</b>
+    <b class="price" id="cartTotal">0 credits</b>
+  </div>
+  <p class="muted" id="cartBalance"></p>
+  <button id="checkoutButton" style="width:100%" onclick="checkout()">Checkout</button>
+  <button class="alt" style="width:100%;margin-top:8px" onclick="clearCart()">Clear cart</button>
+</div>
+
 <main>
 
-<!-- SIGN IN / REGISTER SCREEN -->
 <div id="welcomeScreen">
-
   <section class="hero">
     <div class="status">✦ THE STUDENT MARKETPLACE</div>
-
     <h1>
       Your Ideas.<br>
       <span class="gradient">Your Business. Your World.</span>
     </h1>
-
     <p class="muted">
       Discover student shops, share creations and trade using virtual credits.
     </p>
-
     <div class="row" style="justify-content:center">
       <button onclick="showAuth('login')">Sign in</button>
       <button class="alt" onclick="showAuth('register')">Create student account</button>
@@ -325,7 +384,6 @@ footer {
   </section>
 
   <section id="auth" class="panel form hidden">
-
     <div class="row between">
       <h2 id="authTitle">Sign in</h2>
       <button class="alt" onclick="hideAuth()">Close</button>
@@ -339,7 +397,6 @@ footer {
       <input id="loginPass" type="password" autocomplete="current-password">
 
       <button onclick="login()">Sign in</button>
-
       <p class="muted">
         Need an account?
         <a href="#" onclick="showAuth('register');return false">Register</a>
@@ -360,7 +417,6 @@ footer {
       <input id="regRecovery" type="password">
 
       <button onclick="register()">Submit registration</button>
-
       <p class="muted">
         Your account must be approved by the Owner or an authorised admin.
       </p>
@@ -370,7 +426,6 @@ footer {
   </section>
 </div>
 
-<!-- PRIVATE MARKETPLACE: ONLY AFTER LOGIN -->
 <div id="appView" class="hidden">
 
   <section id="dashboard" class="section">
@@ -387,7 +442,6 @@ footer {
         <div class="muted">Credit balance</div>
         <h2 id="balance">—</h2>
       </div>
-
       <div class="card">
         <div class="muted">Account type</div>
         <h2 id="role">Student</h2>
@@ -402,9 +456,7 @@ footer {
       <button class="alt hidden" onclick="selectTab(this);loadStaff()" id="staffTab">Staff panel</button>
     </div>
 
-    <div id="dashContent" class="panel">
-      Welcome to StudentMS.
-    </div>
+    <div id="dashContent" class="panel">Welcome to StudentMS.</div>
   </section>
 
   <hr class="divider">
@@ -415,14 +467,8 @@ footer {
         <h2>Marketplace</h2>
         <p class="muted">Discover products from student shops.</p>
       </div>
-      <input
-        id="search"
-        placeholder="Search products..."
-        style="max-width:260px"
-        oninput="loadProducts()"
-      >
+      <input id="search" placeholder="Search products..." style="max-width:260px" oninput="loadProducts()">
     </div>
-
     <div id="products" class="grid"></div>
   </section>
 
@@ -443,7 +489,6 @@ footer {
   </section>
 
 </div>
-
 </main>
 
 <footer>
@@ -453,14 +498,37 @@ footer {
 <script>
 let me = null;
 let cart = [];
+let productCache = [];
 
 const $ = id => document.getElementById(id);
 
+/* THEME */
+
+function applyTheme(theme) {
+  const chosen = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = chosen;
+  $('themeButton').textContent =
+    chosen === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
+  document.querySelector('meta[name="theme-color"]').content =
+    chosen === 'dark' ? '#0d0d19' : '#f5f4fb';
+}
+
+function toggleTheme() {
+  const next =
+    document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('studentms-theme', next);
+  applyTheme(next);
+}
+
+applyTheme(localStorage.getItem('studentms-theme') || 'dark');
+
+/* API */
+
 async function api(url, opts = {}) {
   const r = await fetch('/api' + url, {
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
+    credentials:'same-origin',
+    headers:{
+      'Content-Type':'application/json',
       ...(opts.headers || {})
     },
     ...opts
@@ -475,54 +543,65 @@ async function api(url, opts = {}) {
   return d;
 }
 
+/* AUTHENTICATION */
+
 function showAuth(mode = 'login') {
   $('auth').classList.remove('hidden');
-
   $('authTitle').textContent =
     mode === 'register' ? 'Student registration' : 'Sign in';
-
-  $('loginForm').classList.toggle('hidden', mode === 'register');
-  $('registerForm').classList.toggle('hidden', mode !== 'register');
-
+  $('loginForm').classList.toggle('hidden',mode === 'register');
+  $('registerForm').classList.toggle('hidden',mode !== 'register');
   $('authMsg').classList.add('hidden');
-  $('auth').scrollIntoView({ behavior: 'smooth' });
+  $('auth').scrollIntoView({behavior:'smooth'});
 }
 
 function hideAuth() {
   $('auth').classList.add('hidden');
 }
 
+function renderHeader() {
+  const account = me
+    ? `<span class="account-info">${esc(me.display_name)} · ${Number(me.credits)} credits</span>`
+    : '';
+
+  $('accountNav').innerHTML = `
+    <button class="alt" id="themeButton" onclick="toggleTheme()">Theme</button>
+    ${me ? '' : ''}
+    <button class="alt" onclick="openCart()">🛒 Cart (<span id="cartCount">${cartCount()}</span>)</button>
+    ${account}
+    ${me
+      ? '<button class="alt" onclick="logout()">Sign out</button>'
+      : '<button onclick="showAuth(\'login\')">Sign in</button>'}
+  `;
+
+  applyTheme(document.documentElement.dataset.theme);
+}
+
 function showLoggedIn() {
   $('welcomeScreen').classList.add('hidden');
   $('appView').classList.remove('hidden');
   $('mainNav').classList.remove('hidden');
-
-  $('accountNav').innerHTML = `
-    <span class="account-info">
-      ${esc(me.display_name)} · ${Number(me.credits)} credits
-    </span>
-  `;
+  renderHeader();
 }
 
 function showLoggedOut() {
   me = null;
+  cart = [];
+  productCache = [];
 
   $('welcomeScreen').classList.remove('hidden');
   $('appView').classList.add('hidden');
   $('mainNav').classList.add('hidden');
-
-  $('accountNav').innerHTML =
-    '<button onclick="showAuth()">Sign in</button>';
-
   $('auth').classList.add('hidden');
-  cart = [];
+  closeCart();
+  renderHeader();
+  updateCartCount();
 }
 
-function setNav(link) {
-  document.querySelectorAll('#mainNav a').forEach(a => {
-    a.classList.remove('active');
-  });
+/* NAVIGATION */
 
+function setNav(link) {
+  document.querySelectorAll('#mainNav a').forEach(a => a.classList.remove('active'));
   link.classList.add('active');
 }
 
@@ -531,59 +610,60 @@ function selectTab(button) {
     b.classList.remove('active');
     b.classList.add('alt');
   });
-
   button.classList.add('active');
   button.classList.remove('alt');
 }
 
+/* LOGIN AND REGISTRATION */
+
 async function login() {
   try {
-    await api('/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        username: $('loginUser').value,
-        password: $('loginPass').value
+    await api('/login',{
+      method:'POST',
+      body:JSON.stringify({
+        username:$('loginUser').value,
+        password:$('loginPass').value
       })
     });
-
     await loadMe();
   } catch(e) {
-    $('authMsg').textContent = e.message;
-    $('authMsg').classList.remove('hidden');
+    showAuthMessage(e.message);
   }
 }
 
 async function register() {
   try {
-    const d = await api('/register', {
-      method: 'POST',
-      body: JSON.stringify({
-        username: $('regUser').value,
-        displayName: $('regName').value,
-        password: $('regPass').value,
-        recoveryKey: $('regRecovery').value
+    const d = await api('/register',{
+      method:'POST',
+      body:JSON.stringify({
+        username:$('regUser').value,
+        displayName:$('regName').value,
+        password:$('regPass').value,
+        recoveryKey:$('regRecovery').value
       })
     });
-
-    $('authMsg').textContent = d.message || 'Registration submitted.';
-    $('authMsg').classList.remove('hidden');
-
+    showAuthMessage(d.message || 'Registration submitted.');
   } catch(e) {
-    $('authMsg').textContent = e.message;
-    $('authMsg').classList.remove('hidden');
+    showAuthMessage(e.message);
   }
+}
+
+function showAuthMessage(message) {
+  $('authMsg').textContent = message;
+  $('authMsg').classList.remove('hidden');
 }
 
 async function logout() {
   try {
-    await api('/logout', { method: 'POST' });
+    await api('/logout',{method:'POST'});
   } catch(e) {
     console.error(e);
   }
-
   showLoggedOut();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({top:0,behavior:'smooth'});
 }
+
+/* LOAD ACCOUNT */
 
 async function loadMe() {
   try {
@@ -598,12 +678,10 @@ async function loadMe() {
 
     $('dashboardTitle').textContent =
       me.role === 'owner' ? 'Owner dashboard' :
-      me.role === 'admin' ? 'Admin dashboard' :
-      'My dashboard';
+      me.role === 'admin' ? 'Admin dashboard' : 'My dashboard';
 
     $('staffTab').classList.toggle(
-      'hidden',
-      !['owner', 'admin'].includes(me.role)
+      'hidden',!['owner','admin'].includes(me.role)
     );
 
     await Promise.all([
@@ -613,111 +691,228 @@ async function loadMe() {
       loadBoards(),
       loadMyShops()
     ]);
-
   } catch(e) {
     showLoggedOut();
   }
 }
 
+/* CART */
+
+function cartCount() {
+  return cart.reduce((sum,item) => sum + item.quantity,0);
+}
+
+function updateCartCount() {
+  const count = $('cartCount');
+  if (count) count.textContent = cartCount();
+}
+
+function openCart() {
+  $('cartPanel').classList.remove('hidden');
+  renderCart();
+}
+
+function closeCart() {
+  $('cartPanel').classList.add('hidden');
+}
+
+function addCart(id,price,title,stock) {
+  if (!me) {
+    alert('Please sign in first.');
+    showAuth('login');
+    return;
+  }
+
+  const product = productCache.find(p => Number(p.id) === Number(id));
+  if (!product) {
+    alert('Product information is unavailable. Refresh the marketplace.');
+    return;
+  }
+
+  if (Number(stock) <= 0) {
+    alert('This product is out of stock.');
+    return;
+  }
+
+  const old = cart.find(x => Number(x.productId) === Number(id));
+  const currentQuantity = old ? old.quantity : 0;
+
+  if (currentQuantity >= Number(stock)) {
+    alert('You have added all currently available stock.');
+    return;
+  }
+
+  if (old) {
+    old.quantity++;
+  } else {
+    cart.push({
+      productId:Number(id),
+      quantity:1,
+      title:String(title),
+      price:Number(price),
+      stock:Number(stock)
+    });
+  }
+
+  updateCartCount();
+  renderCart();
+  openCart();
+}
+
+function changeQuantity(id,change) {
+  const item = cart.find(x => Number(x.productId) === Number(id));
+  if (!item) return;
+
+  const next = item.quantity + change;
+
+  if (next <= 0) {
+    removeCartItem(id);
+    return;
+  }
+
+  if (next > item.stock) {
+    alert('Only ' + item.stock + ' available.');
+    return;
+  }
+
+  item.quantity = next;
+  renderCart();
+  updateCartCount();
+}
+
+function removeCartItem(id) {
+  cart = cart.filter(x => Number(x.productId) !== Number(id));
+  renderCart();
+  updateCartCount();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
+  updateCartCount();
+}
+
+function renderCart() {
+  const contents = $('cartContents');
+
+  if (!cart.length) {
+    contents.innerHTML = '<div class="empty">Your cart is empty.<br>Find something in the marketplace!</div>';
+    $('cartTotal').textContent = '0 credits';
+    $('cartBalance').textContent = '';
+    $('checkoutButton').disabled = true;
+    updateCartCount();
+    return;
+  }
+
+  const total = cart.reduce((sum,item) =>
+    sum + item.price * item.quantity,0
+  );
+
+  contents.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="row between">
+        <b>${esc(item.title)}</b>
+        <button class="danger small" onclick="removeCartItem(${Number(item.productId)})">Remove</button>
+      </div>
+      <p class="price">${item.price} credits each</p>
+      <div class="row between">
+        <div class="cart-quantity">
+          <button class="alt" onclick="changeQuantity(${Number(item.productId)},-1)">−</button>
+          <b>${item.quantity}</b>
+          <button class="alt" onclick="changeQuantity(${Number(item.productId)},1)">+</button>
+        </div>
+        <b>${item.price * item.quantity} credits</b>
+      </div>
+    </div>
+  `).join('');
+
+  $('cartTotal').textContent = total + ' credits';
+  $('cartBalance').textContent =
+    me ? 'Your balance: ' + me.credits + ' credits' : '';
+  $('checkoutButton').disabled = !me;
+  updateCartCount();
+}
+
+async function checkout() {
+  if (!me) {
+    alert('Please sign in first.');
+    return;
+  }
+
+  if (!cart.length) return;
+
+  const total = cart.reduce((sum,item) =>
+    sum + item.price * item.quantity,0
+  );
+
+  if (total > Number(me.credits)) {
+    alert('You do not have enough credits for this purchase.');
+    return;
+  }
+
+  if (!confirm('Confirm purchase for ' + total + ' credits?')) return;
+
+  $('checkoutButton').disabled = true;
+
+  try {
+    const items = cart.map(item => ({
+      productId:item.productId,
+      quantity:item.quantity
+    }));
+
+    const d = await api('/checkout',{
+      method:'POST',
+      body:JSON.stringify({items})
+    });
+
+    cart = [];
+    closeCart();
+    alert('Order #' + d.orderId + ' completed!');
+    await loadMe();
+    updateCartCount();
+  } catch(e) {
+    alert(e.message);
+    $('checkoutButton').disabled = false;
+  }
+}
+
+/* MARKETPLACE */
+
 async function loadProducts() {
   if (!me) return;
 
   try {
-    const d = await api(
-      '/products?search=' + encodeURIComponent($('search').value)
-    );
+    const d = await api('/products?search=' + encodeURIComponent($('search').value));
+    productCache = Array.isArray(d) ? d : [];
 
-    $('products').innerHTML = d.map(p => `
+    $('products').innerHTML = productCache.map(p => `
       <article class="card">
         ${
           p.image_url
-          ? `<img class="product-img" src="${esc(p.image_url)}" alt="">`
+          ? `<img class="product-img" src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy">`
           : '<div class="product-img"></div>'
         }
-
         <h3>${esc(p.title)}</h3>
         <p class="muted">${esc(p.shop)} · ${esc(p.seller)}</p>
         <p>${esc(p.description || '')}</p>
-
         <div class="row between">
-          <span class="price">${p.price} credits</span>
-          <button onclick="addCart(${p.id},${p.price},'${js(p.title)}')">
-            Add
+          <span class="price">${Number(p.price)} credits</span>
+          <button
+            ${Number(p.stock) <= 0 ? 'disabled' : ''}
+            onclick="addCart(${Number(p.id)},${Number(p.price)},'${js(p.title)}',${Number(p.stock)})">
+            ${Number(p.stock) <= 0 ? 'Out of stock' : 'Add to cart'}
           </button>
         </div>
-
-        <small class="muted">${p.stock} available</small>
+        <small class="muted">${Number(p.stock)} available</small>
       </article>
-    `).join('') || '<p class="muted">No listings yet.</p>';
+    `).join('') || '<p class="muted">No listings found.</p>';
 
   } catch(e) {
     $('products').textContent = e.message;
   }
 }
 
-function addCart(id, price, title) {
-  if (!me) return;
-
-  const old = cart.find(x => x.productId === id);
-
-  if (old) old.quantity++;
-  else cart.push({ productId: id, quantity: 1 });
-
-  renderCart();
-  alert(title + ' added to cart.');
-}
-
-function renderCart() {
-  const old = $('cartBox');
-  if (old) old.remove();
-
-  if (!cart.length) return;
-
-  const box = document.createElement('div');
-  box.className = 'panel';
-  box.id = 'cartBox';
-
-  box.innerHTML = `
-    <div class="row between">
-      <b>
-        Cart · ${cart.reduce((s, x) => s + x.quantity, 0)} item(s)
-      </b>
-      <div class="row">
-        <button class="alt" onclick="clearCart()">Clear cart</button>
-        <button onclick="checkout()">Checkout</button>
-      </div>
-    </div>
-  `;
-
-  $('market').prepend(box);
-}
-
-function clearCart() {
-  cart = [];
-  const box = $('cartBox');
-  if (box) box.remove();
-}
-
-async function checkout() {
-  try {
-    const d = await api('/checkout', {
-      method: 'POST',
-      body: JSON.stringify({ items: cart })
-    });
-
-    cart = [];
-
-    alert('Order #' + d.orderId + ' completed!');
-
-    const box = $('cartBox');
-    if (box) box.remove();
-
-    await loadMe();
-
-  } catch(e) {
-    alert(e.message);
-  }
-}
+/* SHOPS */
 
 async function loadShops() {
   if (!me) return;
@@ -728,9 +923,7 @@ async function loadShops() {
     $('shopsList').innerHTML = d.map(s => `
       <div class="card">
         <h3>${esc(s.name)}</h3>
-        <p class="muted">
-          By ${esc(s.seller)} · ${s.products} listings
-        </p>
+        <p class="muted">By ${esc(s.seller)} · ${s.products} listings</p>
       </div>
     `).join('') || '<p class="muted">No shops yet.</p>';
 
@@ -738,6 +931,103 @@ async function loadShops() {
     $('shopsList').textContent = e.message;
   }
 }
+
+async function loadMyShops() {
+  if (!me) return;
+
+  try {
+    const d = await api('/shops');
+    const mine = d.filter(x => x.seller === me.display_name);
+
+    $('dashContent').innerHTML = `
+      <h3>My shops</h3>
+      ${
+        mine.map(s => `
+          <div class="card">
+            <b>${esc(s.name)}</b>
+            <p class="muted">Shop ID: ${s.id}</p>
+          </div>
+        `).join('') || '<p class="muted">You have not created a shop yet.</p>'
+      }
+      <hr class="divider">
+      <h3>Create a shop</h3>
+      <label>Shop name</label>
+      <input id="newShop" placeholder="Enter shop name">
+      <button onclick="createShop()">Create shop</button>
+      <hr class="divider">
+      <h3>Add a product</h3>
+      <label>Shop ID</label>
+      <input id="shopId" type="number">
+      <label>Product title</label>
+      <input id="pTitle">
+      <label>Description</label>
+      <textarea id="pDesc"></textarea>
+      <label>Category</label>
+      <select id="pCat"></select>
+      <label>Price in credits</label>
+      <input id="pPrice" type="number" min="1">
+      <label>Initial stock (up to 15)</label>
+      <input id="pStock" type="number" min="0" max="15" value="1">
+      <label>One image URL</label>
+      <input id="pImage" type="url" placeholder="https://...">
+      <button onclick="createProduct()">Publish listing</button>
+      <p class="muted">Initial stock is limited to 15 items.</p>
+    `;
+
+    const cats = await api('/categories');
+
+    $('pCat').innerHTML = cats.map(c =>
+      `<option value="${Number(c.id)}">${esc(c.name)}</option>`
+    ).join('');
+
+  } catch(e) {
+    $('dashContent').textContent = e.message;
+  }
+}
+
+async function createShop() {
+  try {
+    await api('/shops',{
+      method:'POST',
+      body:JSON.stringify({name:$('newShop').value})
+    });
+    alert('Shop created.');
+    await loadMyShops();
+    await loadShops();
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+async function createProduct() {
+  try {
+    const stock = Number($('pStock').value);
+
+    if (stock > 15 || stock < 0) {
+      throw Error('Initial stock must be between 0 and 15.');
+    }
+
+    await api('/products',{
+      method:'POST',
+      body:JSON.stringify({
+        shopId:Number($('shopId').value),
+        title:$('pTitle').value,
+        description:$('pDesc').value,
+        categoryId:Number($('pCat').value),
+        price:Number($('pPrice').value),
+        stock,
+        imageUrl:$('pImage').value
+      })
+    });
+
+    alert('Product published.');
+    await loadProducts();
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+/* ANNOUNCEMENTS */
 
 async function loadAnnouncements() {
   if (!me) return;
@@ -758,6 +1048,8 @@ async function loadAnnouncements() {
   }
 }
 
+/* LEADERBOARDS */
+
 async function loadBoards() {
   if (!me) return;
 
@@ -765,21 +1057,17 @@ async function loadBoards() {
     const d = await api('/leaderboards');
 
     const labels = [
-      ['Richest Students', d.richest],
-      ['Top Sellers', d.topSellers],
-      ['Valuable Collections', d.collections],
-      ['Popular Products', d.popular]
+      ['Richest Students',d.richest],
+      ['Top Sellers',d.topSellers],
+      ['Valuable Collections',d.collections],
+      ['Popular Products',d.popular]
     ];
 
-    $('leaderboardCards').innerHTML = labels.map(([title, rows]) => `
+    $('leaderboardCards').innerHTML = labels.map(([title,rows]) => `
       <div class="card">
         <h3>${title}</h3>
-
-        ${rows.map((x, i) => `
-          <p>
-            ${i + 1}. ${esc(x.display_name || x.name)}
-            — ${esc(x.score)}
-          </p>
+        ${(rows || []).map((x,i) => `
+          <p>${i+1}. ${esc(x.display_name || x.name)} — ${esc(x.score)}</p>
         `).join('') || '<p class="muted">No results yet.</p>'}
       </div>
     `).join('');
@@ -789,122 +1077,7 @@ async function loadBoards() {
   }
 }
 
-async function loadMyShops() {
-  if (!me) return;
-
-  try {
-    const d = await api('/shops');
-
-    const mine = d.filter(x => x.seller === me.display_name);
-
-    $('dashContent').innerHTML = `
-      <h3>My shops</h3>
-
-      ${
-        mine.map(s => `
-          <div class="card">
-            <b>${esc(s.name)}</b>
-            <p class="muted">Shop ID: ${s.id}</p>
-          </div>
-        `).join('') || '<p class="muted">You have not created a shop yet.</p>'
-      }
-
-      <hr class="divider">
-
-      <h3>Create a shop</h3>
-      <label>Shop name</label>
-      <input id="newShop" placeholder="Enter shop name">
-      <button onclick="createShop()">Create shop</button>
-
-      <hr class="divider">
-
-      <h3>Add a product</h3>
-
-      <label>Shop ID</label>
-      <input id="shopId" type="number">
-
-      <label>Product title</label>
-      <input id="pTitle">
-
-      <label>Description</label>
-      <textarea id="pDesc"></textarea>
-
-      <label>Category</label>
-      <select id="pCat"></select>
-
-      <label>Price in credits</label>
-      <input id="pPrice" type="number" min="1">
-
-      <label>Initial stock (up to 15)</label>
-      <input id="pStock" type="number" min="0" max="15" value="1">
-
-      <label>One image URL</label>
-      <input id="pImage" type="url" placeholder="https://...">
-
-      <button onclick="createProduct()">Publish listing</button>
-
-      <p class="muted">
-        Initial stock is limited to 15 items.
-      </p>
-    `;
-
-    const cats = await api('/categories');
-
-    $('pCat').innerHTML = cats.map(c => `
-      <option value="${c.id}">${esc(c.name)}</option>
-    `).join('');
-
-  } catch(e) {
-    $('dashContent').textContent = e.message;
-  }
-}
-
-async function createShop() {
-  try {
-    await api('/shops', {
-      method: 'POST',
-      body: JSON.stringify({ name: $('newShop').value })
-    });
-
-    alert('Shop created.');
-
-    await loadMyShops();
-    await loadShops();
-
-  } catch(e) {
-    alert(e.message);
-  }
-}
-
-async function createProduct() {
-  try {
-    const stock = Number($('pStock').value);
-
-    if (stock > 15 || stock < 0) {
-      throw Error('Initial stock must be between 0 and 15.');
-    }
-
-    await api('/products', {
-      method: 'POST',
-      body: JSON.stringify({
-        shopId: Number($('shopId').value),
-        title: $('pTitle').value,
-        description: $('pDesc').value,
-        categoryId: Number($('pCat').value),
-        price: Number($('pPrice').value),
-        stock,
-        imageUrl: $('pImage').value
-      })
-    });
-
-    alert('Product published.');
-
-    await loadProducts();
-
-  } catch(e) {
-    alert(e.message);
-  }
-}
+/* PURCHASE HISTORY */
 
 async function loadOrders() {
   try {
@@ -921,11 +1094,12 @@ async function loadOrders() {
         `).join('') || '<p class="muted">No purchases yet.</p>'
       }
     `;
-
   } catch(e) {
     $('dashContent').textContent = e.message;
   }
 }
+
+/* CREDIT HISTORY */
 
 async function loadTransactions() {
   try {
@@ -942,11 +1116,12 @@ async function loadTransactions() {
         `).join('') || '<p class="muted">No transactions yet.</p>'
       }
     `;
-
   } catch(e) {
     $('dashContent').textContent = e.message;
   }
 }
+
+/* NOTIFICATIONS */
 
 async function loadNotifications() {
   try {
@@ -955,16 +1130,16 @@ async function loadNotifications() {
     $('dashContent').innerHTML = `
       <h3>Notifications</h3>
       ${
-        d.map(n => `
-          <div class="card">${esc(n.body)}</div>
-        `).join('') || '<p class="muted">No notifications.</p>'
+        d.map(n => `<div class="card">${esc(n.body)}</div>`).join('')
+        || '<p class="muted">No notifications.</p>'
       }
     `;
-
   } catch(e) {
     $('dashContent').textContent = e.message;
   }
 }
+
+/* STAFF PANEL */
 
 async function loadStaff() {
   try {
@@ -972,7 +1147,6 @@ async function loadStaff() {
 
     $('dashContent').innerHTML = `
       <h3>Student approvals and account management</h3>
-
       ${
         d.map(u => `
           <div class="card">
@@ -980,36 +1154,27 @@ async function loadStaff() {
             · ${esc(u.display_name)}
             · ${esc(u.status)}
             · ${u.credits} credits
-
             ${
               u.status === 'pending'
-              ? `<button onclick="approve(${u.id})">Approve</button>`
+              ? `<button onclick="approve(${Number(u.id)})">Approve</button>`
               : ''
             }
           </div>
         `).join('') || '<p class="muted">No student accounts found.</p>'
       }
-
       <hr class="divider">
-
       <h3>Award credits</h3>
       <label>Student user ID</label>
       <input id="awardUser" placeholder="Student user ID">
-
       <label>Amount</label>
       <input id="awardAmount" type="number" placeholder="Amount">
-
       <label>Reason</label>
       <input id="awardReason" placeholder="Reason">
-
       <button onclick="award()">Award credits</button>
-
       <hr class="divider">
-
       <h3>Activity log</h3>
       <button class="alt" onclick="loadActivity()">View log</button>
     `;
-
   } catch(e) {
     $('dashContent').textContent = e.message;
   }
@@ -1017,14 +1182,12 @@ async function loadStaff() {
 
 async function approve(id) {
   try {
-    await api('/staff/users/' + id + '/approve', {
-      method: 'POST',
-      body: JSON.stringify({ reason: 'Approved by staff' })
+    await api('/staff/users/' + id + '/approve',{
+      method:'POST',
+      body:JSON.stringify({reason:'Approved by staff'})
     });
-
     alert('Student approved.');
     await loadStaff();
-
   } catch(e) {
     alert(e.message);
   }
@@ -1032,18 +1195,16 @@ async function approve(id) {
 
 async function award() {
   try {
-    await api('/staff/credits', {
-      method: 'POST',
-      body: JSON.stringify({
-        userId: Number($('awardUser').value),
-        amount: Number($('awardAmount').value),
-        reason: $('awardReason').value
+    await api('/staff/credits',{
+      method:'POST',
+      body:JSON.stringify({
+        userId:Number($('awardUser').value),
+        amount:Number($('awardAmount').value),
+        reason:$('awardReason').value
       })
     });
-
     alert('Credits awarded.');
     await loadMe();
-
   } catch(e) {
     alert(e.message);
   }
@@ -1065,32 +1226,34 @@ async function loadActivity() {
         `).join('')
       }
     `;
-
   } catch(e) {
     alert(e.message);
   }
 }
 
+/* SAFE TEXT HELPERS */
+
 function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
+  return String(s ?? '').replace(/[&<>"']/g,c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
   })[c]);
 }
 
 function js(s) {
-  return String(s)
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'")
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '\\r');
+  return String(s ?? '')
+    .replace(/\\/g,'\\\\')
+    .replace(/'/g,"\\'")
+    .replace(/\n/g,'\\n')
+    .replace(/\r/g,'\\r');
 }
 
-// Check whether the visitor already has a valid login session.
-// Do not load marketplace data unless the session is valid.
+/* START */
+
+renderHeader();
 loadMe();
 </script>
 
