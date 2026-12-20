@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentMS - Owner Setup</title>
+  <style>
+    body {
+      background: #101426;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    form {
+      background: #1c2340;
+      padding: 28px;
+      border-radius: 14px;
+      width: min(340px, 85%);
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 7px;
+      border: 0;
+    }
+    button {
+      background: #8055e8;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #result { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <form id="setupForm">
+    <h2>Create Owner Account</h2>
+    <input name="setupSecret" type="password" placeholder="Owner setup secret" required>
+    <input name="username" placeholder="Owner username" required>
+    <input name="displayName" placeholder="Display name" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <input name="recoveryKey" type="password" placeholder="Recovery key" required>
+    <button type="submit">Create Owner Account</button>
+    <p id="result"></p>
+  </form>
+
+  <script>
+    document.getElementById("setupForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.target);
+      const data = Object.fromEntries(form.entries());
+      const result = document.getElementById("result");
+
+      result.textContent = "Creating account...";
+
+      try {
+        const response = await fetch("/api/setup-owner", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const answer = await response.json();
+        result.textContent = answer.message || answer.error || JSON.stringify(answer);
+      } catch {
+        result.textContent = "Connection error. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
