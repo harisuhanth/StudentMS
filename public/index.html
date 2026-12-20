@@ -1,114 +1,328 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101127">
-  <title>StudentMS — Your Ideas. Your Business. Your World.</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #101127;
-      color: #f7f7ff;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse at 15% 0%, rgba(110, 78, 210, .23), transparent 42%),
-        #101127;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 22px clamp(20px, 6vw, 80px);
-      border-bottom: 1px solid rgba(255,255,255,.09);
-    }
-    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
-    .brand span { color: #a995ff; }
-    .status {
-      border: 1px solid rgba(169,149,255,.35);
-      color: #cfc4ff;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: .8rem;
-    }
-    main {
-      width: min(1050px, 90%);
-      margin: 0 auto;
-      padding: clamp(70px, 13vh, 130px) 0 80px;
-      text-align: center;
-    }
-    .eyebrow {
-      color: #b7a8ff;
-      text-transform: uppercase;
-      letter-spacing: .18em;
-      font-size: .76rem;
-      font-weight: 700;
-    }
-    h1 {
-      max-width: 850px;
-      margin: 18px auto;
-      font-size: clamp(2.8rem, 8vw, 5.8rem);
-      line-height: .99;
-      letter-spacing: -.055em;
-    }
-    h1 span {
-      background: linear-gradient(90deg, #c6b8ff, #8d79f6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .tagline {
-      color: #c5c4d8;
-      font-size: clamp(1rem, 2.5vw, 1.25rem);
-      margin: 24px 0 0;
-    }
-    .intro {
-      max-width: 610px;
-      margin: 18px auto 0;
-      color: #a5a5bc;
-      line-height: 1.7;
-    }
-    .panel {
-      max-width: 680px;
-      margin: 58px auto 0;
-      padding: 24px;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 20px;
-      background: rgba(255,255,255,.045);
-      text-align: left;
-    }
-    .panel h2 { margin: 0 0 8px; font-size: 1rem; }
-    .panel p { margin: 0; color: #aaa9c1; line-height: 1.6; font-size: .92rem; }
-    footer { padding: 28px; text-align: center; color: #77778f; font-size: .8rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101020">
+<title>StudentMS | Your Ideas. Your Business. Your World.</title>
+<style>
+:root {
+  --bg:#0d0d19;
+  --panel:#171728;
+  --panel2:#202039;
+  --text:#f5f3ff;
+  --muted:#a5a2bd;
+  --purple:#9270ff;
+  --pink:#d66bff;
+  --border:#292941;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  height:75px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 7%;
+  border-bottom:1px solid var(--border);
+  background:#101020;
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+nav{display:flex;gap:27px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px}
+nav a:hover{color:white}
+.btn{
+  border:0;
+  border-radius:10px;
+  padding:12px 19px;
+  background:linear-gradient(110deg,#8260ed,#b56bfa);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn.secondary{
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+.hero{
+  padding:85px 7% 75px;
+  text-align:center;
+  background:radial-gradient(ellipse at top,#302052 0%,#171329 38%,#0d0d19 75%);
+}
+.tag{
+  display:inline-block;
+  border:1px solid #59458d;
+  background:#211a39;
+  color:#c5adff;
+  padding:8px 14px;
+  border-radius:30px;
+  font-size:12px;
+  margin-bottom:22px;
+}
+h1{font-size:clamp(38px,6vw,66px);line-height:1.08;margin:0 auto 20px;max-width:800px;letter-spacing:-2px}
+.gradient{
+  background:linear-gradient(90deg,#a18aff,#e29bff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.hero p{color:var(--muted);font-size:17px;line-height:1.7;max-width:590px;margin:0 auto 30px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.section{padding:55px 7%}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.section-heading h2{font-size:25px;margin:0}
+.section-heading p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.search{
+  width:100%;
+  max-width:470px;
+  display:block;
+  margin:0 auto 28px;
+  padding:15px 18px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:white;
+  font-size:14px;
+  outline:none;
+}
+.search:focus{border-color:var(--purple)}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.category{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:10px 16px;
+  border-radius:30px;
+  color:#d6d2e8;
+  font-size:13px;
+  cursor:pointer;
+}
+.category:hover,.category.active{background:#332451;border-color:#8564df}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  transition:transform .2s,border-color .2s;
+}
+.card:hover{transform:translateY(-4px);border-color:#66509e}
+.product-image{
+  height:155px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:53px;
+  background:linear-gradient(135deg,#292342,#202038);
+}
+.card-content{padding:16px}
+.card h3{font-size:16px;margin:0 0 8px}
+.card p{color:var(--muted);font-size:12px;margin:0 0 14px}
+.price{font-size:17px;font-weight:800;color:#c3a9ff}
+.shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.shop{
+  padding:22px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+.shop-icon{
+  width:45px;height:45px;border-radius:13px;
+  display:grid;place-items:center;
+  background:#30244c;font-size:22px;margin-bottom:15px;
+}
+.shop h3{margin:0 0 7px}
+.shop p{color:var(--muted);font-size:13px;margin:0}
+.banner{
+  margin:15px 7% 65px;
+  padding:38px;
+  border-radius:20px;
+  background:linear-gradient(110deg,#29204a,#40265b);
+  border:1px solid #554078;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.banner h2{margin:0 0 9px;font-size:25px}
+.banner p{margin:0;color:#c3b8d9;font-size:14px}
+footer{
+  border-top:1px solid var(--border);
+  padding:27px 7%;
+  color:var(--muted);
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.empty{display:none;color:var(--muted);text-align:center;padding:30px}
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .shop-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  header{padding:0 5%;height:65px}
+  nav{display:none}
+  .hero{padding:65px 6%}
+  .section{padding:40px 5%}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .product-image{height:115px;font-size:40px}
+  .card-content{padding:12px}
+  .shop-grid{grid-template-columns:1fr}
+  .banner{margin:10px 5% 40px;padding:25px;display:block}
+  .banner .btn{margin-top:18px}
+}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">Student<span>MS</span></div>
-    <div class="status">Student marketplace</div>
-  </header>
-  <main>
-    <div class="eyebrow">A marketplace made for students</div>
-    <h1>Your ideas.<br><span>Your marketplace.</span></h1>
-    <p class="tagline">Your Ideas. Your Business. Your World.</p>
-    <p class="intro">
-      A place for students to create shops, discover products and trade using
-      StudentMS virtual credits.
-    </p>
-    <section class="panel">
-      <h2>StudentMS is getting ready</h2>
-      <p>
-        The foundation is in place. Accounts, shops, products, virtual credits
-        and the marketplace will be added in the next development stages.
-      </p>
-    </section>
-  </main>
-  <footer>StudentMS · A student project</footer>
+
+<header>
+  <div class="logo">Student<span>MS</span></div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#products">Marketplace</a>
+    <a href="#shops">Shops</a>
+  </nav>
+  <button class="btn" onclick="alert('Student accounts and login are coming soon!')">Sign in</button>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="tag">✦ THE STUDENT MARKETPLACE</div>
+  <h1>Your Ideas.<br><span class="gradient">Your Business. Your World.</span></h1>
+  <p>A marketplace created for students to discover products, open shops, sell creations and earn virtual credits.</p>
+  <div class="hero-actions">
+    <a href="#products"><button class="btn">Explore marketplace →</button></a>
+    <button class="btn secondary" onclick="alert('Student registration is coming soon!')">Become a seller</button>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="section-heading">
+    <div>
+      <h2>Explore the marketplace</h2>
+      <p>Discover what students have to offer.</p>
+    </div>
+  </div>
+
+  <input class="search" id="search" placeholder="⌕  Search products..." oninput="filterProducts()">
+
+  <div class="categories">
+    <button class="category active" onclick="chooseCategory('All',this)">All</button>
+    <button class="category" onclick="chooseCategory('Art',this)">Art & Crafts</button>
+    <button class="category" onclick="chooseCategory('Stationery',this)">Stationery</button>
+    <button class="category" onclick="chooseCategory('Accessories',this)">Accessories</button>
+    <button class="category" onclick="chooseCategory('Other',this)">Other</button>
+  </div>
+
+  <div class="grid" id="productGrid">
+    <article class="card" data-category="Art">
+      <div class="product-image">🎨</div>
+      <div class="card-content">
+        <h3>Creative Artwork</h3>
+        <p>Example student listing</p>
+        <div class="price">25 credits</div>
+      </div>
+    </article>
+    <article class="card" data-category="Stationery">
+      <div class="product-image">📓</div>
+      <div class="card-content">
+        <h3>Study Notebook</h3>
+        <p>Example student listing</p>
+        <div class="price">15 credits</div>
+      </div>
+    </article>
+    <article class="card" data-category="Accessories">
+      <div class="product-image">🧸</div>
+      <div class="card-content">
+        <h3>Mini Collectible</h3>
+        <p>Example student listing</p>
+        <div class="price">30 credits</div>
+      </div>
+    </article>
+    <article class="card" data-category="Other">
+      <div class="product-image">✨</div>
+      <div class="card-content">
+        <h3>Creative Surprise</h3>
+        <p>Example student listing</p>
+        <div class="price">20 credits</div>
+      </div>
+    </article>
+  </div>
+  <div class="empty" id="empty">No matching products found.</div>
+</section>
+
+<section class="section" id="shops">
+  <div class="section-heading">
+    <div>
+      <h2>Discover student shops</h2>
+      <p>Small ideas can become something big.</p>
+    </div>
+  </div>
+  <div class="shop-grid">
+    <div class="shop">
+      <div class="shop-icon">🎨</div>
+      <h3>Creative Corner</h3>
+      <p>A sample student shop</p>
+    </div>
+    <div class="shop">
+      <div class="shop-icon">📚</div>
+      <h3>Study Station</h3>
+      <p>A sample student shop</p>
+    </div>
+    <div class="shop">
+      <div class="shop-icon">🌟</div>
+      <h3>Little Treasures</h3>
+      <p>A sample student shop</p>
+    </div>
+  </div>
+</section>
+
+<div class="banner">
+  <div>
+    <h2>Have an idea? Make it happen.</h2>
+    <p>Your own student shop could be the beginning of something great.</p>
+  </div>
+  <button class="btn" onclick="alert('Seller registration is coming soon!')">Get started →</button>
+</div>
+</main>
+
+<footer>
+  <span>© 2026 StudentMS</span>
+  <span>Your Ideas. Your Business. Your World.</span>
+</footer>
+
+<script>
+let selectedCategory='All';
+
+function chooseCategory(category,button){
+  selectedCategory=category;
+  document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  filterProducts();
+}
+
+function filterProducts(){
+  const query=document.getElementById('search').value.toLowerCase();
+  let visible=0;
+
+  document.querySelectorAll('#productGrid .card').forEach(card=>{
+    const matchesCategory=selectedCategory==='All'||card.dataset.category===selectedCategory;
+    const matchesSearch=card.innerText.toLowerCase().includes(query);
+    const show=matchesCategory&&matchesSearch;
+    card.style.display=show?'':'none';
+    if(show)visible++;
+  });
+
+  document.getElementById('empty').style.display=visible?'none':'block';
+}
+</script>
+
 </body>
 </html>
