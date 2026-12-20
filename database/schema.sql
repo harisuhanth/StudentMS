@@ -111,3 +111,77 @@ CREATE TABLE IF NOT EXISTS stock_requests (
 INSERT INTO categories(name) VALUES
  ('Art & Crafts'),('Stationery'),('Accessories'),('Collectibles'),('Other')
 ON CONFLICT(name) DO NOTHING;
+
+-- StudentMS upgrade: safe, additive database migration
+
+-- Session invalidation after password or recovery changes
+ALTER TABLE users
+ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+
+-- Product-specific stock requests
+ALTER TABLE stock_requests
+ADD COLUMN IF NOT EXISTS product_id BIGINT REFERENCES products(id) ON DELETE SET NULL;
+
+-- Message read status
+ALTER TABLE messages
+ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ;
+
+-- Review moderation
+ALTER TABLE reviews
+ADD COLUMN IF NOT EXISTS status VARCHAR(15) NOT NULL DEFAULT 'active';
+
+ALTER TABLE reviews
+ADD COLUMN IF NOT EXISTS moderated_by BIGINT REFERENCES users(id);
+
+ALTER TABLE reviews
+ADD COLUMN IF NOT EXISTS moderation_reason VARCHAR(500) NOT NULL DEFAULT '';
+
+-- Product update tracking
+ALTER TABLE products
+ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+-- Reports
+CREATE TABLE IF NOT EXISTS reports (
+    id BIGSERIAL PRIMARY KEY,
+    reporter_id BIGINT NOT NULL REFERENCES users(id),
+    target_type VARCHAR(20) NOT NULL,
+    target_id BIGINT NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    details VARCHAR(2000) NOT NULL DEFAULT '',
+    status VARCHAR(15) NOT NULL DEFAULT 'pending',
+    handled_by BIGINT REFERENCES users(id),
+    staff_response VARCHAR(1000) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    handled_at TIMESTAMPTZ
+);
+
+-- Suspension appeals
+CREATE TABLE IF NOT EXISTS appeals (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    reason VARCHAR(2000) NOT NULL,
+    status VARCHAR(15) NOT NULL DEFAULT 'pending',
+    handled_by BIGINT REFERENCES users(id),
+    staff_response VARCHAR(1000) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    handled_at TIMESTAMPTZ
+);
+
+-- Useful indexes
+CREATE INDEX IF NOT EXISTS idx_messages_conversation
+ON messages(sender_id, receiver_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_stock_requests_status
+ON stock_requests(status, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_reports_status
+ON reports(status, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_appeals_status
+ON appeals(status, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_product
+ON reviews(product_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user
+ON notifications(user_id, created_at DESC);
